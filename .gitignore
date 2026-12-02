@@ -1,0 +1,37 @@
+# dependencies
+/node_modules
+
+# next.js
+/.next/
+/out/
+/build
+next-env.d.ts
+*.tsbuildinfo
+
+# testing / visual evidence output
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
+# env files
+.env*
+
+# misc
+.DS_Store
+*.pem
+npm-debug.log*
+
+# vercel
+.vercel
+
+# local archives / backups
+/*.zip
+
+# --- Evaluation-only material: never ship or commit ---------------------------
+# Reference recordings and screenshots are design study material only.
+/assets/references/
+# Supplied font files are for permitted local design evaluation. Their licences
+# are unverified (no licence metadata inside the files). Replace with licensed
+# webfont files before any deployment. See docs/DESIGN.md -> "Fonts".
+/public/fonts/*.woff2

@@ -1,0 +1,117 @@
+/*
+ * Centralised typographic system.
+ * Ivar Fine Light (300) — editorial display only, never below ~28px.
+ * GT America Light/Regular/Medium — navigation, labels, body and interface.
+ * Display styles trim their line box to cap height / baseline where supported,
+ * so vertical rhythm is set by the visible glyphs, not by font metrics.
+ */
+
+.type-display-xl,
+.type-display-l,
+.type-display-m,
+.type-display-s {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-style: normal;
+  font-synthesis: none; /* never fake bold/italic on the light display cut */
+  font-kerning: normal;
+  font-feature-settings: "kern" 1, "liga" 1, "lnum" 1;
+  letter-spacing: var(--tr-display);
+  /* Ivar Fine's space (0.13em) is cut for text sizes; with negative display
+     tracking, words would run together. Restore an optical word gap. */
+  word-spacing: 0.085em;
+  text-wrap: balance;
+}
+
+.type-display-xl {
+  font-size: var(--fs-display-xl);
+  line-height: 0.86;
+  letter-spacing: -0.018em;
+}
+
+.type-display-l {
+  font-size: var(--fs-display-l);
+  line-height: 0.98;
+  letter-spacing: -0.014em;
+}
+
+.type-display-m {
+  font-size: var(--fs-display-m);
+  line-height: 1.04;
+}
+
+.type-display-s {
+  font-size: var(--fs-display-s);
+  line-height: 1.12;
+  letter-spacing: -0.006em;
+  word-spacing: 0.05em;
+}
+
+.type-lead {
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: var(--fs-lead);
+  line-height: 1.5;
+  letter-spacing: -0.003em;
+  text-wrap: pretty;
+}
+
+.type-body {
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: var(--fs-body);
+  line-height: 1.62;
+  text-wrap: pretty;
+}
+
+.type-small {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: var(--fs-small);
+  line-height: 1.55;
+}
+
+.type-label {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: var(--fs-label);
+  line-height: 1.5;
+  letter-spacing: var(--tr-label);
+  text-transform: uppercase;
+  font-feature-settings: "case" 1, "tnum" 1;
+}
+
+.type-nav {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: var(--fs-nav);
+  line-height: 1;
+  letter-spacing: var(--tr-nav);
+  text-transform: uppercase;
+  font-feature-settings: "case" 1;
+}
+
+.type-caption {
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: var(--fs-small);
+  line-height: 1.45;
+  letter-spacing: 0.005em;
+}
+
+/* Chapter index, e.g. "(02)" — tabular lining figures in the display face. */
+.type-index {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(1.125rem, 0.9rem + 0.6vw, 1.5rem);
+  line-height: 1;
+  font-feature-settings: "lnum" 1, "tnum" 1;
+}
+
+@supports (text-box: trim-both cap alphabetic) {
+  .type-display-xl,
+  .type-display-l,
+  .type-display-m {
+    text-box: trim-both cap alphabetic;
+  }
+}

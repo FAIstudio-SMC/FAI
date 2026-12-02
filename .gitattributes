@@ -1,0 +1,6 @@
+# Keep source line endings consistent (LF) regardless of local autocrlf settings.
+* text=auto eol=lf
+*.jpg binary
+*.png binary
+*.webm binary
+*.woff2 binary

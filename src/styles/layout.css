@@ -1,0 +1,39 @@
+/*
+ * Editorial grid: 12 columns on desktop, 4 on mobile, wide fluid gutters.
+ * Sections place children with grid-column in their own modules, so each
+ * chapter keeps a distinct composition on a shared underlying measure.
+ */
+.page-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--col-gap);
+  padding-inline: var(--gutter);
+}
+
+@media (max-width: 760px) {
+  .page-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Paragraph measure for running copy. */
+.measure {
+  max-width: var(--measure);
+}
+
+/* Placeholder marker for content that must be supplied before launch. */
+.placeholder-tag {
+  display: inline-block;
+  margin-left: 0.6em;
+  padding: 0.15em 0.5em 0.1em;
+  border: 1px solid currentColor;
+  border-radius: 1px;
+  font-family: var(--font-sans);
+  font-size: 0.625rem;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  vertical-align: 0.15em;
+  opacity: 0.7;
+}

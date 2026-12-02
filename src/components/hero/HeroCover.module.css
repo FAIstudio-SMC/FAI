@@ -1,0 +1,182 @@
+/*
+ * Editorial cover geometry (desktop, landscape):
+ *   masthead span 87.5% of the page width, cap top at ~36% of the viewport,
+ *   central portrait 36% wide, overlapping the bottom third of the glyphs.
+ * --mast-ratio is the advance width of "FAI STUDIO" in Ivar Fine Light, in em,
+ * including -0.012em tracking and +0.09em word spacing
+ * (HarfBuzz-measured: 4.764em - 10 x 0.012em + 0.09em = 4.734em).
+ * Every length below that uses cq units resolves against this container.
+ */
+.cover {
+  container-type: inline-size;
+  position: relative;
+  overflow-x: clip;
+  background: var(--c-ivory);
+
+  --mast-span: 87.5cqw;
+  --mast-ratio: 4.734;
+  --mast-fit: 1;
+  --mast-track: -0.012em;
+  --mast-size: calc(var(--mast-span) / var(--mast-ratio) * var(--mast-fit));
+  --cap: calc(var(--mast-size) * 0.7);
+  --mast-top: 36svh;
+  /* Distance from the top of the photo canvas to the bottom of the first viewport.
+     Supporting crops are clamped below it: the first frame shows only one photo. */
+  --to-fold: calc(100svh - var(--mast-top) - var(--cap) * 2 / 3);
+  --left-top: max(31cqw, calc(var(--to-fold) + 4svh));
+  --right-top: max(34cqw, calc(var(--to-fold) + 10svh));
+  --detail-top: calc(var(--left-top) + 25cqw);
+
+  padding-top: var(--mast-top);
+}
+
+.descriptor {
+  position: absolute;
+  top: calc(var(--header-h) + 2.4svh);
+  left: 50%;
+  translate: -50% 0;
+  width: max-content;
+  max-width: calc(100% - 2 * var(--gutter));
+  text-align: center;
+  /* On very narrow screens break mid-phrase, never leaving a "·" at a line edge. */
+  text-wrap: balance;
+  color: var(--c-bronze-ink);
+}
+
+.descriptor p + p {
+  color: var(--c-taupe);
+}
+
+.mast {
+  position: relative;
+  z-index: 2;
+  width: var(--mast-span);
+  margin-inline: auto;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: var(--mast-size);
+  line-height: 1;
+  letter-spacing: var(--mast-track);
+  /* Optical word space: the open bowl of the S otherwise visually closes the gap. */
+  word-spacing: 0.09em;
+  white-space: nowrap;
+  color: var(--c-champagne);
+  font-kerning: normal;
+  font-feature-settings: "kern" 1, "liga" 1;
+  font-synthesis: none;
+  text-box: trim-both cap alphabetic;
+}
+
+/* Without text-box trimming, remove the line box above the cap height and below
+   the baseline using Ivar Fine's typo metrics (ascender .75, cap .70, descender .25). */
+@supports not (text-box: trim-both cap alphabetic) {
+  .mast {
+    margin-top: -0.05em;
+    margin-bottom: -0.25em;
+  }
+}
+
+.word {
+  display: inline-block;
+}
+
+/* --- Photo canvas ------------------------------------------------------- */
+.canvas {
+  position: relative;
+  z-index: 1;
+  margin-top: calc(var(--cap) / -3);
+  height: calc(var(--detail-top) + 27cqw);
+}
+
+.central {
+  width: 36cqw;
+  margin-inline: auto;
+}
+
+.left,
+.right,
+.detail {
+  position: absolute;
+}
+
+.left {
+  left: -1.5cqw;
+  width: 21.5cqw;
+  top: var(--left-top);
+}
+
+/* Overlaps the central portrait's lower-right corner, in front of it. */
+.right {
+  z-index: 2;
+  left: 57.5cqw;
+  width: 21cqw;
+  top: var(--right-top);
+}
+
+.detail {
+  left: 88cqw;
+  width: 14.5cqw;
+  top: var(--detail-top);
+}
+
+/* --- Portrait and narrow screens: intentional two-line masthead ----------- */
+@media (max-aspect-ratio: 1/1) {
+  .cover {
+    --mast-span: 88cqw;
+    /* "STUDIO" advance: 3.314em - 6 x 0.012em */
+    --mast-ratio: 3.242;
+    --mast-top: 33svh;
+    /* Two lines: FAI + STUDIO; the photo meets the lower line. */
+    --to-fold: calc(100svh - var(--mast-top) - var(--mast-size) * 0.86 - var(--cap) * 2 / 3);
+    /* The portrait always runs past the fold, whatever the phone's proportions. */
+    --central-w: 76cqw;
+    --central-h: max(calc(var(--central-w) * 1.32), calc(var(--to-fold) + 8svh));
+    --left-top: calc(var(--central-h) - 9cqw);
+    --right-top: calc(var(--left-top) + 46cqw);
+    --detail-top: calc(var(--left-top) + 96cqw);
+  }
+
+  /* Height is layout-driven here; drop the ratio so width stays the column's
+     (with both set, the ratio would derive an overflowing width from the height). */
+  .cover .centralFrame {
+    aspect-ratio: auto;
+    height: var(--central-h);
+  }
+
+  .descriptor {
+    top: calc(var(--header-h) + 3svh);
+  }
+
+  .mast {
+    white-space: normal;
+    line-height: 0.86;
+  }
+
+  .word {
+    display: block;
+    width: max-content;
+  }
+
+  .canvas {
+    height: calc(var(--detail-top) + 54cqw);
+  }
+
+  .central {
+    width: var(--central-w);
+  }
+
+  .left {
+    left: -4cqw;
+    width: 46cqw;
+  }
+
+  .right {
+    left: 50cqw;
+    width: 48cqw;
+  }
+
+  .detail {
+    left: 12cqw;
+    width: 32cqw;
+  }
+}

@@ -1,0 +1,41 @@
+.wrap {
+  padding-inline: clamp(12px, 2.2vw, 40px);
+  padding-bottom: clamp(16px, 2.4vw, 44px);
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.svg text {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: 100px;
+  word-spacing: 9px; /* = WORD_GAP in user units */
+  font-kerning: normal;
+  font-synthesis: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* At rest: a restrained, clearly visible outline in muted ivory/bronze. */
+.outline {
+  fill: none;
+  stroke: rgb(214 196 160 / 0.55);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Revealed only through the pointer-trail mask. */
+.fill {
+  fill: var(--c-champagne);
+}
+
+@media (forced-colors: active) {
+  .outline {
+    stroke: CanvasText;
+  }
+}

@@ -1,0 +1,17 @@
+.logo {
+  display: inline-block;
+  height: auto;
+  background-color: currentColor;
+  -webkit-mask: var(--logo-src) center / contain no-repeat;
+  mask: var(--logo-src) center / contain no-repeat;
+  /* Preserve the artwork's crisp hairlines when scaled down. */
+  image-rendering: auto;
+}
+
+/* Forced colours: masks are ignored in some modes, keep the mark visible. */
+@media (forced-colors: active) {
+  .logo {
+    background-color: CanvasText;
+    forced-color-adjust: none;
+  }
+}

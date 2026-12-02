@@ -1,0 +1,57 @@
+/*
+ * FAI STUDIO design tokens.
+ * Champagne is reserved for the brand masthead and large display/decorative use;
+ * small text uses bronze-ink or taupe, which meet WCAG AA on ivory and stone.
+ */
+:root {
+  /* Palette ------------------------------------------------------------- */
+  --c-white: #ffffff; /* opening cover */
+  --c-ivory: #f5f1e9; /* editorial page */
+  --c-stone: #ece6db; /* alternate light chapter */
+  --c-champagne: #b79a65; /* masthead, display accents (decorative contrast) */
+  --c-champagne-light: #cdb283; /* accents on walnut */
+  --c-bronze: #947343; /* large text >= 24px, rules, icons */
+  --c-bronze-ink: #7d6139; /* small text on light: 5.1:1 ivory, 4.6:1 stone */
+  --c-taupe: #6b6358; /* secondary text on light: 5.3:1 ivory */
+  --c-ink: #292622; /* primary text: 13.4:1 ivory */
+  --c-line: #ded6c9; /* hairlines on light */
+  --c-walnut: #201b17; /* dark chapters, footer */
+  --c-walnut-raised: #2a231e;
+  --c-on-dark: #f5f1e9; /* 15.2:1 walnut */
+  --c-on-dark-muted: #b3a897; /* 7.3:1 walnut */
+  --c-line-dark: rgb(245 241 233 / 0.16);
+
+  /* Families -------------------------------------------------------------- */
+  --font-display: var(--font-ivar), "Times New Roman", serif;
+  --font-sans: var(--font-gt), "Helvetica Neue", Arial, sans-serif;
+
+  /* Layout ------------------------------------------------------------------ */
+  --gutter: clamp(20px, 6vw, 112px);
+  --col-gap: clamp(12px, 1.6vw, 28px);
+  --header-h: clamp(68px, 6vw, 96px);
+  --section-space: clamp(112px, 14vw, 240px);
+  --measure: 34rem;
+
+  /* Type scale -------------------------------------------------------------- */
+  --fs-label: clamp(0.6875rem, 0.56rem + 0.16vw, 0.8125rem); /* 11px -> 13px, uppercase, tracked */
+  --fs-nav: clamp(0.75rem, 0.62rem + 0.17vw, 0.875rem); /* 12px -> 14px, uppercase, tracked */
+  --fs-small: 0.8125rem; /* 13px */
+  --fs-body: 1rem; /* 16px */
+  --fs-lead: clamp(1.0625rem, 0.96rem + 0.34vw, 1.3125rem);
+  --fs-display-s: clamp(1.75rem, 1.25rem + 1.6vw, 2.75rem);
+  --fs-display-m: clamp(2.25rem, 1.35rem + 3vw, 4.5rem);
+  --fs-display-l: clamp(2.75rem, 1.4rem + 4.6vw, 6.75rem);
+  --fs-display-xl: clamp(4rem, 1.2rem + 9.6vw, 13rem);
+
+  /* Tracking -------------------------------------------------------------- */
+  --tr-label: 0.16em;
+  --tr-nav: 0.12em;
+  --tr-display: -0.012em;
+
+  /* Motion ------------------------------------------------------------------ */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-soft: cubic-bezier(0.33, 1, 0.68, 1);
+  --dur-fast: 0.25s;
+  --dur-base: 0.6s;
+}

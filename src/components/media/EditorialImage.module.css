@@ -1,0 +1,32 @@
+.figure {
+  position: relative;
+  margin: 0;
+}
+
+.frame {
+  position: relative;
+  aspect-ratio: var(--ratio);
+  overflow: hidden;
+  background-color: var(--tone);
+  /* Promote only while animating; set from script. */
+}
+
+.inner {
+  position: absolute;
+  inset: calc(-1 * var(--overscan, 0%)) 0;
+}
+
+.img {
+  object-fit: cover;
+  object-position: var(--focus);
+}
+
+.caption {
+  margin-top: 0.85rem;
+  color: var(--c-taupe);
+  max-width: 28rem;
+}
+
+[data-tone="dark"] .caption {
+  color: var(--c-on-dark-muted);
+}

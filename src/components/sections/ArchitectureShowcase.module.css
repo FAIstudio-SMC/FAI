@@ -1,0 +1,131 @@
+.section {
+  position: relative;
+  overflow-x: clip;
+  padding-block: var(--section-space);
+  background: var(--c-walnut);
+  color: var(--c-on-dark);
+}
+
+.grid {
+  row-gap: 0;
+  align-items: start;
+}
+
+.label {
+  grid-column: 1 / span 4;
+  grid-row: 1;
+}
+
+.section {
+  --title-size: clamp(4rem, 12.6vw, 15rem);
+}
+
+.section .title {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  position: relative;
+  z-index: 2;
+  margin-top: clamp(40px, 5vw, 88px);
+  font-size: var(--title-size);
+  color: var(--c-champagne);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.wide {
+  grid-column: 5 / -1;
+  grid-row: 3;
+  position: relative;
+  z-index: 1;
+  /* Tuck the image under the lower part of the title; bleed to the page edge. */
+  margin-top: calc(-0.24 * var(--title-size));
+  margin-right: calc(-1 * var(--gutter));
+}
+
+.wide figcaption {
+  padding-right: var(--gutter);
+}
+
+.tall {
+  grid-column: 1 / span 4;
+  grid-row: 3 / span 2;
+  margin-top: clamp(120px, 22vw, 380px);
+}
+
+.text {
+  grid-column: 6 / span 6;
+  grid-row: 4;
+  margin-top: clamp(72px, 9vw, 150px);
+}
+
+.lead {
+  max-width: 17em;
+  color: var(--c-on-dark);
+}
+
+.body {
+  margin-top: 1.75rem;
+  color: var(--c-on-dark-muted);
+}
+
+.scope {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--col-gap);
+  margin-block: 2.5rem 1.75rem;
+  max-width: 34rem;
+}
+
+.scope li {
+  padding-block: 0.85rem;
+  border-top: 1px solid var(--c-line-dark);
+  color: var(--c-on-dark);
+}
+
+@media (max-width: 1100px) {
+  .tall {
+    grid-column: 1 / span 5;
+  }
+
+  .text {
+    grid-column: 7 / -1;
+  }
+}
+
+@media (max-width: 760px) {
+  .section {
+    /* "Architecture" advances 4.38em in Ivar Fine: never wider than the column. */
+    --title-size: min(4rem, calc((100vw - 2 * var(--gutter)) / 4.5));
+  }
+
+  .section .title {
+    margin-top: 32px;
+  }
+
+  .wide {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    margin-top: calc(-0.24 * var(--title-size));
+    margin-left: calc(-1 * var(--gutter));
+  }
+
+  .wide figcaption {
+    padding-inline: var(--gutter);
+  }
+
+  .tall {
+    grid-column: 2 / -1;
+    grid-row: 4;
+    margin-top: 72px;
+  }
+
+  .text {
+    grid-column: 1 / -1;
+    grid-row: 5;
+    margin-top: 64px;
+  }
+
+  .scope {
+    grid-template-columns: 1fr;
+  }
+}

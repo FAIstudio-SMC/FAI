@@ -1,0 +1,195 @@
+/* PROVISIONAL HEADER STYLES — replace freely; nothing else depends on them. */
+
+.header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  height: var(--header-h);
+  color: var(--c-ink);
+  border-bottom: 1px solid transparent;
+  transition:
+    transform 0.7s var(--ease-out),
+    background-color 0.45s ease,
+    border-color 0.45s ease,
+    color 0.45s ease;
+}
+
+.header[data-hidden="true"] {
+  transform: translateY(-101%);
+}
+
+.header[data-solid="true"] {
+  background-color: var(--c-ivory);
+  border-bottom-color: var(--c-line);
+}
+
+.header[data-tone="dark"] {
+  color: var(--c-on-dark);
+}
+
+.header[data-tone="dark"][data-solid="true"] {
+  background-color: var(--c-walnut);
+  border-bottom-color: var(--c-line-dark);
+}
+
+.bar {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  padding-inline: var(--gutter);
+}
+
+.brand {
+  display: inline-flex;
+  padding-block: 8px;
+}
+
+.logo {
+  width: clamp(76px, 6.4vw, 104px);
+  color: var(--c-champagne);
+  transition: color 0.45s ease;
+}
+
+.header[data-tone="dark"] .logo {
+  color: var(--c-champagne-light);
+}
+
+.nav ul {
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 2.3vw, 40px);
+}
+
+.navLink {
+  position: relative;
+  display: inline-block;
+  padding-block: 10px;
+}
+
+.navLink::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.navLink:hover::after,
+.navLink:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+.menuButton {
+  display: none;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 4px;
+}
+
+@media (max-width: 900px) {
+  .nav {
+    display: none;
+  }
+
+  .menuButton {
+    display: inline-flex;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header,
+  .navLink::after {
+    transition: none;
+  }
+}
+
+/* --- Mobile menu (native modal dialog) -------------------------------- */
+.menu {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--c-ivory);
+  color: var(--c-ink);
+  opacity: 0;
+  transition:
+    opacity 0.45s var(--ease-out),
+    overlay 0.45s allow-discrete,
+    display 0.45s allow-discrete;
+}
+
+.menu[open] {
+  opacity: 1;
+}
+
+@starting-style {
+  .menu[open] {
+    opacity: 0;
+  }
+}
+
+.menu::backdrop {
+  background: transparent;
+}
+
+.menuInner {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding-inline: var(--gutter);
+  padding-bottom: 32px;
+}
+
+.menuBar {
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.closeButton {
+  display: inline-flex;
+}
+
+.menuList {
+  margin-top: 6vh;
+  border-top: 1px solid var(--c-line);
+}
+
+.menuLink {
+  display: flex;
+  align-items: baseline;
+  gap: 1.25rem;
+  padding-block: 0.85rem;
+  border-bottom: 1px solid var(--c-line);
+}
+
+.menuIndex {
+  color: var(--c-bronze-ink);
+  min-width: 1.75rem;
+}
+
+.menuFoot {
+  margin-top: auto;
+  padding-top: 48px;
+  color: var(--c-bronze-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu {
+    transition: none;
+  }
+}

@@ -1,0 +1,14 @@
+.canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* A modal dialog renders in the top layer above this overlay: hand back the
+   native cursor while one is open. */
+:global(html:has(dialog[open])) .canvas {
+  visibility: hidden;
+}
