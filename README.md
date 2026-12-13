@@ -16,7 +16,7 @@ npm install
 npm run dev            # http://localhost:3000
 ```
 
-The opening sequence plays once per browser session. Open a new private window, or clear session storage, to see it again. It is skipped for deep links (`/#furniture`) and with "reduce motion" enabled.
+The opening sequence plays once per browser tab session: reloading the same tab does not replay it. Open a new tab or a private window to see it again. It is skipped for deep links (`/#furniture`), with "reduce motion" enabled, and on Save-Data or 2g-class connections.
 
 ## Scripts
 
@@ -29,7 +29,13 @@ The opening sequence plays once per browser session. Open a new private window, 
 | `npm run check` | lint + typecheck + build |
 | `npm run images` | Regenerates web masters, crops, tones, the logo mask and the app icon from the originals in `public/images/` |
 | `npm run test:e2e` | Playwright checks (builds and starts on port 3100; set `BASE_URL` to reuse a running server) |
-| `npm run shots` | Writes visual evidence to `docs/evidence/` |
+| `npm run shots` | Writes visual evidence to `docs/evidence/v2/` |
+| `node scripts/capture-evidence.mjs <dir> --base=<url>` | Before/after stills and interaction videos (opening, gallery, cursor, footer) |
+
+### Review switches
+
+- `/?smooth=0`: disable Lenis smooth scrolling for comparison (it is on by default for desktop mouse and trackpad).
+- V1 is preserved as the local Git tag `v1-baseline`; compare with `git diff v1-baseline`.
 
 ## Structure
 
@@ -48,6 +54,7 @@ src/
     footer/            SiteFooter · FooterWordmark
     cursor/            CustomCursor
     motion/            ScrollChoreography (declarative data-attribute motion)
+                       SmoothScroll (Lenis on GSAP's ticker; desktop pointer only)
     media/ ui/ brand/  EditorialImage · ArrowLink · ChapterLabel · BrandLogo
   assets/              generated web masters (photos, logo mask)
 scripts/optimize-images.mjs

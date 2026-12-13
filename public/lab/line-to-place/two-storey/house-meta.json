@@ -1,0 +1,62 @@
+{
+ "units": "metres; three.js (x, y, z) = blender (x, z, -y)",
+ "datums": {
+  "floor": 0.45,
+  "slab1": 3.7,
+  "l1": 4.05,
+  "soffit": 7.35,
+  "roofTop": 7.75,
+  "wallTop": 8.4,
+  "chimTop": 9.45,
+  "gardenWall": 2.4,
+  "wallThickness": 0.6
+ },
+ "line": {
+  "x0": 4.0,
+  "x1": 58.0,
+  "spine": [
+   15.6,
+   42.0
+  ]
+ },
+ "sun": {
+  "azimuth": 205.0,
+  "elevation": 32.0,
+  "vector": [
+   -0.3584006130695343,
+   -0.7685925960540771,
+   0.5299192667007446
+  ]
+ },
+ "lightmap": {
+  "scale": 7.973727877349856,
+  "paperLit": [
+   0.5874635735648879,
+   0.606790848591279,
+   0.6662790616736417
+  ],
+  "paper": [
+   -10.0,
+   74.0,
+   -20.0,
+   22.0
+  ],
+  "texelsPerMetre": 28.095239313319325
+ },
+ "parts": [
+  "floor",
+  "frame_columns",
+  "frame_door",
+  "frame_glass",
+  "frame_hearth",
+  "frame_metal",
+  "frame_roof",
+  "frame_skylight",
+  "frame_slab",
+  "frame_stair",
+  "frame_walls",
+  "furniture",
+  "wall_garden",
+  "wall_spine"
+ ]
+}

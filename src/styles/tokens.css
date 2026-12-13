@@ -8,7 +8,7 @@
   --c-white: #ffffff; /* opening cover */
   --c-ivory: #f5f1e9; /* editorial page */
   --c-stone: #ece6db; /* alternate light chapter */
-  --c-champagne: #b79a65; /* masthead, display accents (decorative contrast) */
+  --c-champagne: #c19a5b; /* the FAI STUDIO name (masthead, logo, wordmark) and display accents (decorative contrast) */
   --c-champagne-light: #cdb283; /* accents on walnut */
   --c-bronze: #947343; /* large text >= 24px, rules, icons */
   --c-bronze-ink: #7d6139; /* small text on light: 5.1:1 ivory, 4.6:1 stone */
@@ -28,8 +28,9 @@
   /* Layout ------------------------------------------------------------------ */
   --gutter: clamp(20px, 6vw, 112px);
   --col-gap: clamp(12px, 1.6vw, 28px);
-  --header-h: clamp(68px, 6vw, 96px);
-  --section-space: clamp(112px, 14vw, 240px);
+  --header-h: clamp(54px, 4.2vw, 66px); /* the slim dimension-string bar (2026-12-12; was clamp(68px, 6vw, 96px)) */
+  --hero-clearance: clamp(68px, 6vw, 96px); /* the hero keeps its approved composition under the slimmer bar */
+  --section-space: clamp(104px, 11.5vw, 196px); /* V2: was 14vw / 240px max */
   --measure: 34rem;
 
   /* Type scale -------------------------------------------------------------- */

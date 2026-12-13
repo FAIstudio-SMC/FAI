@@ -1,16 +1,23 @@
-/* PROVISIONAL HEADER STYLES — replace freely; nothing else depends on them. */
+/* The dimension-string header (2026-12-12).
+   A slim bar. The chapters sit on a faint construction line, one bay each with a
+   tick at every joint, like a chain of dimensions on a drawing. As the visitor
+   moves through the house the line is inked up to where they stand, and the
+   chapter they are in is named in bronze. Hover draws a bay in bronze. */
 
 .header {
+  --string-y: 7px; /* the line, measured up from the foot of the links */
+  --tick: 7px;
+  --bay-pad: clamp(10px, 1.15vw, 20px);
+  --faint: color-mix(in srgb, currentColor 28%, transparent);
+
   position: fixed;
   inset: 0 0 auto;
   z-index: 50;
   height: var(--header-h);
   color: var(--c-ink);
-  border-bottom: 1px solid transparent;
   transition:
     transform 0.7s var(--ease-out),
     background-color 0.45s ease,
-    border-color 0.45s ease,
     color 0.45s ease;
 }
 
@@ -18,9 +25,11 @@
   transform: translateY(-101%);
 }
 
+/* Scrolled: a veil of the page colour rather than a slab with a border. */
 .header[data-solid="true"] {
-  background-color: var(--c-ivory);
-  border-bottom-color: var(--c-line);
+  background-color: color-mix(in srgb, var(--c-ivory) 88%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
 }
 
 .header[data-tone="dark"] {
@@ -28,11 +37,11 @@
 }
 
 .header[data-tone="dark"][data-solid="true"] {
-  background-color: var(--c-walnut);
-  border-bottom-color: var(--c-line-dark);
+  background-color: color-mix(in srgb, var(--c-walnut) 88%, transparent);
 }
 
 .bar {
+  position: relative;
   height: 100%;
   display: flex;
   align-items: center;
@@ -43,48 +52,195 @@
 
 .brand {
   display: inline-flex;
-  padding-block: 8px;
+  padding-block: 6px;
 }
 
 .logo {
-  width: clamp(76px, 6.4vw, 104px);
+  width: clamp(62px, 4.9vw, 80px);
   color: var(--c-champagne);
   transition: color 0.45s ease;
 }
 
 .header[data-tone="dark"] .logo {
-  color: var(--c-champagne-light);
+  color: var(--c-champagne);
 }
 
-.nav ul {
+/* While a pinned chapter holds the screen (it sets this on the root), the bar steps aside;
+   it returns for keyboard focus. */
+:global(html[data-header-hold]) .header:not(:focus-within) {
+  transform: translateY(-101%);
+}
+
+/* --- The string ------------------------------------------------------- */
+.nav {
+  position: relative;
+}
+
+.string {
   display: flex;
-  align-items: center;
-  gap: clamp(18px, 2.3vw, 40px);
+}
+
+.string > li {
+  position: relative;
+}
+
+/* A tick at every joint: each bay's left, and the last bay's right. */
+.string > li::before,
+.string > li:last-child::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: calc(var(--string-y) - (var(--tick) - 1px) / 2);
+  width: 1px;
+  height: var(--tick);
+  background: var(--faint);
+  transform-origin: 50% 0;
+  transition:
+    transform 0.45s var(--ease-out),
+    background-color 0.3s ease;
+}
+
+.string > li:last-child::after {
+  left: auto;
+  right: 0;
 }
 
 .navLink {
   position: relative;
-  display: inline-block;
-  padding-block: 10px;
+  display: block;
+  padding: 12px var(--bay-pad) calc(var(--string-y) + 9px);
+  transition: color 0.3s ease;
 }
 
+/* Hover and focus: the bay is drawn in bronze, and its ticks reach down like extension lines. */
 .navLink::after {
   content: "";
   position: absolute;
+  z-index: 1;
   left: 0;
   right: 0;
-  bottom: 4px;
+  bottom: var(--string-y);
   height: 1px;
-  background: currentColor;
-  transform: scaleX(0);
-  transform-origin: right center;
-  transition: transform var(--dur-base) var(--ease-out);
+  background: var(--c-bronze);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path var(--dur-base) var(--ease-out);
 }
 
 .navLink:hover::after,
 .navLink:focus-visible::after {
-  transform: scaleX(1);
+  clip-path: inset(0);
+}
+
+.string > li:has(> .navLink:hover)::before,
+.string > li:has(> .navLink:focus-visible)::before,
+.string > li:has(> .navLink:hover) + li::before,
+.string > li:has(> .navLink:focus-visible) + li::before,
+.string > li:last-child:has(> .navLink:hover)::after,
+.string > li:last-child:has(> .navLink:focus-visible)::after {
+  background: var(--c-bronze);
+  transform: scaleY(1.7);
+}
+
+/* The chapter the visitor is in. */
+.navLink[aria-current] {
+  color: var(--c-bronze-ink);
+}
+
+.header[data-tone="dark"] .navLink[aria-current] {
+  color: var(--c-champagne-light);
+}
+
+.header[data-tone="dark"] .navLink::after,
+.header[data-tone="dark"] .string > li:has(> .navLink:hover)::before,
+.header[data-tone="dark"] .string > li:has(> .navLink:hover) + li::before,
+.header[data-tone="dark"] .string > li:last-child:has(> .navLink:hover)::after {
+  background: var(--c-champagne-light);
+}
+
+/* The construction line, inked up to the visitor's place; the pen marks the place. */
+.line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--string-y);
+  height: 1px;
+  background: var(--faint);
   transform-origin: left center;
+  pointer-events: none;
+}
+
+.ink {
+  display: block;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.line > .ink {
+  position: absolute;
+  inset: 0;
+  opacity: 0.85;
+}
+
+.pen {
+  position: absolute;
+  left: 0;
+  bottom: calc(var(--string-y) - 5px);
+  width: 1px;
+  height: 11px;
+  margin-left: -0.5px;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.header[data-inked="true"] .pen {
+  opacity: 0.9;
+}
+
+/* The opening: once the intro settles, the line is drawn and the ticks are set. */
+:global(html[data-intro="pending"]) .line,
+:global(html[data-intro="running"]) .line {
+  transform: scaleX(0);
+}
+
+:global(html[data-intro="done"]) .line {
+  animation: string-draw 1.3s var(--ease-out) 0.1s backwards;
+}
+
+:global(html[data-intro="pending"]) .string > li::before,
+:global(html[data-intro="running"]) .string > li::before,
+:global(html[data-intro="pending"]) .string > li:last-child::after,
+:global(html[data-intro="running"]) .string > li:last-child::after {
+  opacity: 0;
+}
+
+:global(html[data-intro="done"]) .string > li::before,
+:global(html[data-intro="done"]) .string > li:last-child::after {
+  animation: tick-set 0.6s var(--ease-out) calc(0.25s + var(--i) * 0.11s) backwards;
+}
+
+:global(html[data-intro="done"]) .string > li:last-child::after {
+  animation-delay: calc(0.36s + var(--i) * 0.11s);
+}
+
+@keyframes string-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes tick-set {
+  from {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+}
+
+/* --- Phone: the menu, and the string along the bar's edge in five equal bays. */
+.phoneString {
+  display: none;
 }
 
 .menuButton {
@@ -94,7 +250,8 @@
   padding-inline: 4px;
 }
 
-@media (max-width: 900px) {
+/* Inline links fit from tablet width upward (5 bays + logo within the gutters). */
+@media (max-width: 699px) {
   .nav {
     display: none;
   }
@@ -102,12 +259,60 @@
   .menuButton {
     display: inline-flex;
   }
+
+  .phoneString {
+    display: block;
+    position: absolute;
+    left: var(--gutter);
+    right: var(--gutter);
+    bottom: 0;
+    height: var(--tick);
+    background:
+      linear-gradient(var(--faint), var(--faint)) 0 50% / 100% 1px no-repeat,
+      linear-gradient(90deg, var(--faint) 1px, transparent 0) 0 0 / 20% 100% repeat-x;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.45s ease;
+  }
+
+  .phoneString::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 1px;
+    height: 100%;
+    background: var(--faint);
+  }
+
+  .phoneString > .ink {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc((var(--tick) - 1px) / 2);
+    height: 1px;
+  }
+
+  .header[data-solid="true"] .phoneString {
+    opacity: 1;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .header,
-  .navLink::after {
+  .navLink,
+  .navLink::after,
+  .string > li::before,
+  .string > li:last-child::after,
+  .pen,
+  .phoneString {
     transition: none;
+  }
+
+  :global(html[data-intro]) .line,
+  :global(html[data-intro]) .string > li::before,
+  :global(html[data-intro]) .string > li:last-child::after {
+    animation: none;
   }
 }
 
@@ -192,4 +397,9 @@
   .menu {
     transition: none;
   }
+}
+
+/* The chapter the visitor is in. */
+.menuLink[aria-current] {
+  color: var(--c-bronze-ink);
 }

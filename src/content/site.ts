@@ -19,24 +19,16 @@ export const hero = {
 export const studio = {
   index: "01",
   label: "Studio",
-  statement: "A single studio for the building, the room and the object.",
-  body: "FAI STUDIO brings architecture, interior design and furniture under one roof. The same hands draw the plan, set the light and choose the grain of a walnut drawer, so every decision answers to the whole.",
-  disciplines: ["Architecture", "Interior design", "Curated furniture"],
+  statementLines: ["High-End", "Interiors &", "Exteriors"],
+  body: "From the first line to the final crafted detail, FAI creates spaces that feel entirely your own.",
+  disciplines: [
+    { label: "Architecture", href: "#architecture" },
+    { label: "Interior design", href: "#interiors" },
+    { label: "Curated furniture", href: "#furniture" },
+  ],
 };
 
-export const architecture = {
-  index: "02",
-  label: "Architecture",
-  title: "Architecture",
-  lead: "Buildings that begin with the site — its light, its slope, the trees worth keeping.",
-  body: "We design new houses and reshape existing ones, from the first massing sketch through planning, technical drawings and visits on site. Stone, timber and glass are chosen early, because material is where a building’s character is set.",
-  scope: ["New residences", "Renovation & extension", "Planning & technical design", "Site supervision"],
-  link: { label: "Discuss a building project", href: "#consultation" },
-  captions: {
-    wide: "Garden elevation — stone piers, timber glazing",
-    tall: "Entrance hall — veined marble, walnut",
-  },
-};
+// Architecture: see content/architecture-projects.ts (the chapter and its houses, 2026-12-13).
 
 export const interiors = {
   index: "03",
@@ -93,7 +85,6 @@ export const footer = {
   contact: [
     { label: "Email", value: "To be confirmed", placeholder: true },
     { label: "Telephone", value: "To be confirmed", placeholder: true },
-    { label: "Studio", value: "Visits by appointment", placeholder: true },
   ],
   social: [
     { label: "Instagram", placeholder: true },
@@ -105,3 +96,4 @@ export const footer = {
     imagery: "Imagery shown is temporary reference material",
   },
 };
+

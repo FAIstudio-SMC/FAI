@@ -16,6 +16,25 @@
   }
 }
 
+/*
+ * Dark chapter background as its own layer ("plate"). With motion, it widens
+ * from a slightly inset panel to full bleed as the chapter arrives (transform
+ * only, see ScrollChoreography); otherwise it is simply full width.
+ */
+.chapter-dark {
+  position: relative;
+  isolation: isolate;
+}
+
+.chapter-plate {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--c-walnut);
+  transform-origin: 50% 0;
+  pointer-events: none;
+}
+
 /* Paragraph measure for running copy. */
 .measure {
   max-width: var(--measure);

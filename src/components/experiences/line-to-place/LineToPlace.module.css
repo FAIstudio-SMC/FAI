@@ -1,0 +1,539 @@
+/*
+ * Line to Place — static plates.
+ * One canvas (positioned by the scene) draws the house into every [data-view]
+ * box; the boxes are transparent windows, the type sits on the same page.
+ * Portrait matches the scene's own test: width / height < 0.9.
+ */
+
+.ltp {
+  --gap: clamp(1.1rem, 1.6vw, 1.75rem);
+  position: relative;
+  overflow: clip; /* the travelling canvas must not extend the page */
+  color: var(--c-ink);
+  background: var(--c-ivory);
+}
+
+.canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  display: block;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.ltp[data-ready] .canvas {
+  opacity: 1;
+}
+
+.view {
+  position: absolute;
+  inset: 0;
+}
+
+/* Shared editorial text block ------------------------------------------------ */
+.text {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  align-content: start;
+  gap: clamp(1.1rem, 1.8vw, 1.75rem);
+}
+
+.index {
+  margin: 0;
+  color: var(--c-bronze);
+}
+
+.heading {
+  margin: 0;
+  color: var(--c-ink);
+}
+
+.body {
+  max-width: 30rem;
+  margin: 0;
+  color: var(--c-taupe);
+}
+
+/* Pinned labels (positioned on the model by the scene) ---------------------- */
+.pin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 0;
+  height: 0;
+  opacity: 0;
+}
+
+.ltp[data-ready] .pin {
+  opacity: 1;
+}
+
+.pin > span {
+  position: absolute;
+  white-space: nowrap;
+}
+
+.pin[data-side="below"] > span {
+  top: 0;
+  left: 0;
+  transform: translate(-50%, var(--gap));
+}
+
+.pin[data-side="above"] > span {
+  bottom: 0;
+  left: 0;
+  transform: translate(-50%, calc(var(--gap) * -1));
+}
+
+.pin[data-side="left"] > span {
+  top: 0;
+  right: 0;
+  transform: translate(calc(var(--gap) * -1), -50%);
+}
+
+.pin[data-side="right"] > span {
+  top: 0;
+  left: 0;
+  transform: translate(var(--gap), -50%);
+}
+
+/* A callout: a point on the building and a fine leader to its words. */
+.callout,
+.stage {
+  color: var(--c-bronze-ink);
+}
+
+.callout::before,
+.stage::before {
+  position: absolute;
+  top: -2.5px;
+  left: -2.5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  content: "";
+}
+
+.callout::after,
+.stage::after {
+  position: absolute;
+  background: currentColor;
+  opacity: 0.6;
+  content: "";
+}
+
+.callout[data-side="above"]::after,
+.callout[data-side="below"]::after,
+.stage::after {
+  left: -0.5px;
+  width: 1px;
+  height: calc(var(--gap) - 0.45rem);
+}
+
+.callout[data-side="above"]::after {
+  bottom: 0.2rem;
+}
+
+.callout[data-side="below"]::after,
+.stage[data-side="below"]::after {
+  top: 0.2rem;
+}
+
+.stage[data-side="above"]::after {
+  bottom: 0.2rem;
+}
+
+.callout[data-side="left"]::after,
+.callout[data-side="right"]::after {
+  top: -0.5px;
+  width: calc(var(--gap) - 0.45rem);
+  height: 1px;
+}
+
+.callout[data-side="left"]::after {
+  right: 0.2rem;
+}
+
+.callout[data-side="right"]::after {
+  left: 0.2rem;
+}
+
+/* The cover stages read as chapter marks under the house. */
+.stage > span {
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 0.8rem + 0.5vw, 1.375rem);
+  font-weight: 300;
+  letter-spacing: 0;
+  word-spacing: 0.14em;
+  text-transform: none;
+}
+
+/* Plan annotation: rooms, dimensions, grid bubbles. */
+.room {
+  color: var(--c-taupe);
+}
+
+.room > span {
+  padding: 0.15em 0.5em;
+  font-size: clamp(0.5625rem, 0.45rem + 0.18vw, 0.6875rem);
+  background: var(--c-ivory); /* masks the grid behind the name, as on a drawing */
+}
+
+.room[data-side="below"] > span {
+  transform: translate(-50%, 0);
+}
+
+.room[data-side="above"] > span {
+  transform: translate(-50%, 0);
+}
+
+.room[data-side="left"] > span {
+  transform: translate(0, -50%);
+}
+
+.dimension {
+  color: var(--c-bronze-ink);
+}
+
+.dimension > span {
+  font-size: clamp(0.5625rem, 0.45rem + 0.16vw, 0.6875rem);
+  letter-spacing: 0.06em;
+}
+
+.dimension[data-side="above"] > span {
+  transform: translate(-50%, -0.2rem);
+}
+
+.bubble {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  color: var(--c-bronze-ink);
+}
+
+.ltp[data-ready] .bubble {
+  opacity: 1;
+}
+
+.bubble > span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-family: var(--font-sans);
+  font-size: clamp(8px, calc(var(--ten-metres, 200px) * 0.06), 12px);
+  font-weight: 400;
+  line-height: 1;
+  transform: translate(-50%, -50%);
+}
+
+/* Cover ----------------------------------------------------------------------- */
+.cover {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: auto 1fr auto;
+  column-gap: var(--col-gap);
+  row-gap: clamp(1rem, 2vw, 2rem);
+  min-height: 100svh;
+  padding: clamp(28px, 4.2vw, 72px) var(--gutter);
+}
+
+.coverLabel {
+  position: relative;
+  z-index: 1;
+  grid-area: 1 / 1 / 2 / -1;
+  margin: 0;
+  color: var(--c-bronze-ink);
+}
+
+.title {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  grid-area: 2 / 1 / 4 / -1;
+  flex-direction: column;
+  justify-content: space-between;
+  margin: 0;
+  color: var(--c-ink);
+  pointer-events: none;
+}
+
+.titleLine,
+.titlePlace {
+  display: block;
+}
+
+.titlePlace {
+  align-self: flex-end;
+}
+
+.coverFoot {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-area: 3 / 1 / 4 / 6;
+  gap: 1rem;
+  align-self: end;
+}
+
+.lead {
+  max-width: 26rem;
+  margin: 0;
+  color: var(--c-ink);
+}
+
+.credit {
+  max-width: 24rem;
+  margin: 0;
+  color: var(--c-taupe);
+}
+
+/* Plates ---------------------------------------------------------------------- */
+.plate {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--col-gap);
+  min-height: 100svh;
+  padding: var(--section-space) var(--gutter);
+}
+
+/* I. Plan: a drawing sheet. */
+.planPlate {
+  align-content: center;
+  row-gap: clamp(2rem, 4vw, 4rem);
+  padding-block: clamp(48px, 5vw, 88px);
+}
+
+.planPlate .text {
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: end;
+}
+
+.planPlate .index {
+  grid-column: 1 / -1;
+}
+
+.planPlate .heading {
+  grid-column: 1 / 7;
+}
+
+.planPlate .body {
+  grid-column: 8 / 13;
+}
+
+.planPlate .view {
+  position: relative;
+  grid-column: 1 / -1;
+  inset: auto;
+  aspect-ratio: 2.55;
+  margin-bottom: 4.5rem;
+}
+
+.legend {
+  position: absolute;
+  top: calc(100% + 1.5rem);
+  left: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 1.25rem;
+  color: var(--c-bronze-ink);
+}
+
+.north {
+  width: 1.5rem;
+  height: 2rem;
+  margin-top: -0.25rem;
+  transform: rotate(var(--north, 0deg));
+}
+
+.northLabel {
+  margin-left: -0.75rem;
+}
+
+.scale {
+  position: relative;
+  display: block;
+  width: var(--ten-metres, 120px);
+  height: 1.75rem;
+}
+
+.scaleBar {
+  position: absolute;
+  top: 0.15rem;
+  right: 0;
+  left: 0;
+  height: 5px;
+  border: 1px solid currentColor;
+  background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+}
+
+.scaleText {
+  position: absolute;
+  top: 0.65rem;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.scaleText:nth-child(2) {
+  left: 0;
+}
+
+.scaleText:nth-child(3) {
+  left: 50%;
+}
+
+.scaleText:nth-child(4) {
+  left: 100%;
+  transform: none;
+  margin-left: -0.3em;
+}
+
+.sheet {
+  position: absolute;
+  top: calc(100% + 1.5rem);
+  right: 0;
+  display: grid;
+  justify-items: end;
+  margin: 0;
+  color: var(--c-taupe);
+}
+
+.sheet > span:first-child {
+  color: var(--c-ink);
+}
+
+/* II. Form: the model to the right, the words to the left. */
+.formPlate,
+.matterPlate {
+  align-content: center;
+}
+
+.formPlate .text {
+  grid-column: 1 / 5;
+}
+
+/* III. Matter: the materials to the left, the words to the right. */
+.matterPlate .text {
+  grid-column: 10 / 13;
+}
+
+/* IV. Place: a framed view, not a takeover. */
+.placePlate {
+  align-items: end;
+}
+
+.placeFigure {
+  position: relative;
+  z-index: 1;
+  grid-column: 1 / 10;
+  margin: 0;
+}
+
+.placeImage {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--c-stone);
+}
+
+.caption {
+  margin-top: 0.9rem;
+  color: var(--c-taupe);
+}
+
+.placePlate .text {
+  grid-column: 10 / 13;
+  padding-bottom: calc(var(--fs-small) * 1.45 + 0.9rem);
+}
+
+/* Without WebGL the words stand alone. */
+.ltp[data-fallback] .view {
+  display: none;
+}
+
+.ltp[data-fallback] .plate,
+.ltp[data-fallback] .cover {
+  min-height: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .canvas,
+  .pin,
+  .bubble {
+    transition: opacity 0.9s var(--ease-soft);
+  }
+}
+
+/* Portrait -------------------------------------------------------------------- */
+@media (max-aspect-ratio: 9/10) {
+  .cover {
+    row-gap: 1.25rem;
+  }
+
+  .title {
+    grid-area: 2 / 1 / 3 / -1;
+  }
+
+  .pin[data-portrait-hidden] {
+    display: none;
+  }
+
+  .coverFoot {
+    grid-area: 3 / 1 / 4 / 13;
+  }
+
+  .planPlate .heading,
+  .planPlate .body {
+    grid-column: 1 / -1;
+  }
+
+  .planPlate .view {
+    aspect-ratio: 0.383;
+    margin-bottom: 7rem;
+  }
+
+  .sheet {
+    top: calc(100% + 4.25rem);
+    right: auto;
+    left: 0;
+    justify-items: start;
+  }
+
+  .formPlate {
+    align-content: start;
+  }
+
+  /* Matter: the stone first, the words beneath it. */
+  .matterPlate {
+    align-content: end;
+  }
+
+  .formPlate .text,
+  .matterPlate .text {
+    grid-column: 1 / -1;
+  }
+
+  .placeFigure,
+  .placePlate .text {
+    grid-column: 1 / -1;
+  }
+
+  .placePlate {
+    row-gap: 2.5rem;
+  }
+
+  .placePlate .text {
+    padding-bottom: 0;
+  }
+}

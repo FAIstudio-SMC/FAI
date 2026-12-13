@@ -1,0 +1,236 @@
+/*
+ * Palette to Room, still life I.
+ * The frame is the viewport; the plate covers it (16:10, cropped about a focus) and is the container
+ * for everything set on the picture, so type and touch are measured in the plate's own units (cqw/cqh).
+ */
+
+/* Where the visible window starts inside the plate (registered so it resolves against the frame). */
+@property --vis-left {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --vis-top {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+.ptr {
+  --edge: clamp(20px, 3.2vw, 52px);
+  /* The crop's focus: the middle of the group in landscape; the cushion when the screen is narrow. */
+  --fx: 0.5;
+  --fy: 0.66;
+  position: relative;
+  color: var(--c-ink);
+  background: #c6b69c;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .ptr {
+    --fx: 0.58;
+  }
+}
+
+.frame {
+  position: relative;
+  height: 100svh;
+  min-height: 30rem;
+  overflow: hidden;
+  container-type: size;
+}
+
+.plate {
+  --pw: max(100cqw, 160cqh);
+  --ph: max(100cqh, 62.5cqw);
+  --vis-left: calc((var(--pw) - 100cqw) * var(--fx));
+  --vis-top: calc((var(--ph) - 100cqh) * var(--fy));
+  position: absolute;
+  left: calc(-1 * var(--vis-left));
+  top: calc(-1 * var(--vis-top));
+  width: var(--pw);
+  height: var(--ph);
+  container-type: size;
+}
+
+.image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* ---------------------------------------------------------------------------
+ * The headline, painted on the plaster: multiplied into the plate's light, and only where the wall is
+ * (the render's mask), so the sculpture stands in front of it.
+ * ------------------------------------------------------------------------- */
+.wall {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: multiply;
+  mask-image: var(--wall-mask);
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.title {
+  position: absolute;
+  left: max(7.4cqw, calc(var(--vis-left) + var(--edge)));
+  top: max(14.8cqh, calc(var(--vis-top) + var(--edge) + 4.5rem));
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: 6.15cqw;
+  line-height: 0.98;
+  letter-spacing: -0.018em;
+  word-spacing: 0.085em;
+  font-feature-settings: "kern" 1, "liga" 1, "lnum" 1;
+  font-synthesis: none;
+  color: #4a3a2b;
+}
+
+.line {
+  display: block;
+  white-space: nowrap;
+}
+
+.line + .line {
+  padding-left: 1.9em;
+}
+
+/* ---------------------------------------------------------------------------
+ * The velvet: a canvas over the cushion's crop (transparent until the pile is moved).
+ * ------------------------------------------------------------------------- */
+.velvet {
+  position: absolute;
+  display: block;
+  touch-action: none;
+}
+
+.hint {
+  position: absolute;
+  left: 53.5cqw;
+  top: 56.6cqh;
+  display: none;
+  align-items: center;
+  gap: 0.7em;
+  max-width: 17em;
+  padding: 0.55em 0.95em 0.55em 0.7em;
+  font-family: var(--font-sans);
+  font-size: var(--fs-small);
+  font-weight: 400;
+  line-height: 1.35;
+  text-align: left;
+  color: var(--c-ink);
+  background: rgb(245 241 233 / 0.72);
+  border-radius: 999px;
+  backdrop-filter: blur(6px);
+  transition: background-color var(--dur-fast) ease;
+}
+
+.ptr[data-state="ready"] .hint,
+.ptr[data-state="touched"] .hint {
+  display: inline-flex;
+}
+
+.hint:hover {
+  background: rgb(245 241 233 / 0.9);
+}
+
+.hint:focus-visible {
+  outline: 1px solid var(--c-ink);
+  outline-offset: 3px;
+}
+
+.dot {
+  flex: none;
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  background: #5c6129;
+  box-shadow: 0 0 0 0.3em rgb(92 97 41 / 0.18);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ptr[data-state="ready"] .dot {
+    animation: breathe 2.8s var(--ease-in-out) infinite;
+  }
+}
+
+@keyframes breathe {
+  50% {
+    box-shadow: 0 0 0 0.55em rgb(92 97 41 / 0.08);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Editorial furniture: brand and chapter at the top, the material index on the floor.
+ * ------------------------------------------------------------------------- */
+.label,
+.index {
+  position: absolute;
+  top: var(--edge);
+  margin: 0;
+  color: rgb(41 38 34 / 0.78);
+}
+
+.label {
+  left: var(--edge);
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
+}
+
+.sep {
+  width: 2.2em;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.5;
+}
+
+.index {
+  right: var(--edge);
+  text-align: right;
+}
+
+.legend {
+  position: absolute;
+  left: var(--edge);
+  right: var(--edge);
+  bottom: var(--edge);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.8rem;
+  margin: 0;
+  color: rgb(41 38 34 / 0.82);
+}
+
+.legend li {
+  display: flex;
+  gap: 0.55em;
+  white-space: nowrap;
+}
+
+.num {
+  font-feature-settings: "tnum" 1, "lnum" 1;
+  color: rgb(41 38 34 / 0.5);
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .title {
+    font-size: 11.6vw;
+  }
+
+  .index {
+    display: none;
+  }
+
+  .legend {
+    gap: 0.2rem 1.2rem;
+  }
+}

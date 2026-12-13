@@ -1,0 +1,181 @@
+.cta {
+  --cta-ink: var(--c-on-dark);
+  --cta-line: rgb(245 241 233 / 0.42);
+  --cta-cross: var(--c-champagne);
+  --cta-arrow: var(--c-champagne);
+  --cta-on-gold: var(--c-walnut);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1em;
+  padding: 1.25em 1.85em 1.2em;
+  font-family: var(--font-sans);
+  font-size: clamp(12.5px, 0.4vw + 8px, 14.5px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--cta-ink);
+  text-decoration: none;
+  transition: color 0.45s var(--ease-out);
+}
+
+.cta[data-tone-cta="light"] {
+  --cta-ink: var(--c-ink);
+  --cta-line: color-mix(in srgb, var(--c-ink) 34%, transparent);
+  --cta-cross: color-mix(in srgb, var(--c-ink) 62%, transparent);
+  --cta-arrow: var(--c-bronze);
+  --cta-on-gold: var(--c-ink);
+}
+
+.cta::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--c-champagne); /* #c19a5b, the brand gold */
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 0.55s var(--ease-out);
+}
+
+.frame {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.side {
+  position: absolute;
+  background: var(--cta-line);
+}
+
+.side:is([data-side="top"], [data-side="bottom"]) {
+  left: 0;
+  right: 0;
+  height: 1px;
+}
+
+.side:is([data-side="left"], [data-side="right"]) {
+  top: 0;
+  bottom: 0;
+  width: 1px;
+}
+
+.side[data-side="top"] {
+  top: 0;
+}
+
+.side[data-side="bottom"] {
+  bottom: 0;
+}
+
+.side[data-side="left"] {
+  left: 0;
+}
+
+.side[data-side="right"] {
+  right: 0;
+}
+
+.cross {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+}
+
+.cross::before,
+.cross::after {
+  content: "";
+  position: absolute;
+  background: var(--cta-cross);
+  transition: background-color 0.45s ease;
+}
+
+.cross::before {
+  top: 4px;
+  left: 0;
+  width: 9px;
+  height: 1px;
+}
+
+.cross::after {
+  top: 0;
+  left: 4px;
+  width: 1px;
+  height: 9px;
+}
+
+.cross[data-corner="tl"] {
+  top: -4px;
+  left: -4px;
+}
+
+.cross[data-corner="tr"] {
+  top: -4px;
+  right: -4px;
+}
+
+.cross[data-corner="br"] {
+  right: -4px;
+  bottom: -4px;
+}
+
+.cross[data-corner="bl"] {
+  bottom: -4px;
+  left: -4px;
+}
+
+.arrow {
+  flex: none;
+  width: 0.95em;
+  height: 0.95em;
+  fill: none;
+  stroke: var(--cta-arrow);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  transition:
+    transform 0.45s var(--ease-out),
+    stroke 0.45s ease;
+}
+
+@media (hover: hover) {
+  .cta:hover {
+    color: var(--cta-on-gold);
+  }
+
+  .cta:hover::before {
+    clip-path: inset(0);
+  }
+
+  .cta:hover .arrow {
+    transform: translate(2px, -2px);
+    stroke: var(--cta-on-gold);
+  }
+}
+
+.cta:focus-visible {
+  color: var(--cta-on-gold);
+}
+
+.cta:focus-visible::before {
+  clip-path: inset(0);
+}
+
+.cta:focus-visible .arrow {
+  transform: translate(2px, -2px);
+  stroke: var(--cta-on-gold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cta,
+  .cta::before,
+  .arrow,
+  .cross::before,
+  .cross::after {
+    transition: none;
+  }
+}

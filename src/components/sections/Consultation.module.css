@@ -1,5 +1,6 @@
 .section {
   position: relative;
+  z-index: 1; /* the curtain: stacked over the footer, which rises from behind it */
   padding-block: var(--section-space);
   background: var(--c-ivory);
 }

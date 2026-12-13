@@ -7,8 +7,8 @@
   pointer-events: none;
 }
 
-/* A modal dialog renders in the top layer above this overlay: hand back the
-   native cursor while one is open. */
+/* A modal dialog renders in the top layer above this overlay: stand the thread
+   down while one is open (the native pointer carries on alone). */
 :global(html:has(dialog[open])) .canvas {
   visibility: hidden;
 }

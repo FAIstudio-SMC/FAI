@@ -3,7 +3,7 @@ import { defineConfig } from "@playwright/test";
 /*
  * Browser checks for the homepage prototype.
  *   npm run test:e2e   functional acceptance checks (tests/acceptance.spec.ts)
- *   npm run shots      visual evidence -> docs/evidence (tests/visual.spec.ts)
+ *   npm run shots      visual evidence -> docs/evidence/v2 (tests/visual.spec.ts)
  * By default a production build is started on PORT (3100). Point BASE_URL at an
  * already running server (e.g. http://localhost:3000 for `npm run dev`) to reuse it.
  * Uses the locally installed Google Chrome; set PW_CHANNEL="" to use Playwright's

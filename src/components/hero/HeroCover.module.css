@@ -1,30 +1,40 @@
 /*
- * Editorial cover geometry (desktop, landscape):
+ * Editorial cover geometry.
+ *
+ * Desktop (landscape) — masthead A, chosen in the V2 review over two
+ * alternatives (see docs/DESIGN.md §11):
  *   masthead span 87.5% of the page width, cap top at ~36% of the viewport,
  *   central portrait 36% wide, overlapping the bottom third of the glyphs.
- * --mast-ratio is the advance width of "FAI STUDIO" in Ivar Fine Light, in em,
- * including -0.012em tracking and +0.09em word spacing
- * (HarfBuzz-measured: 4.764em - 10 x 0.012em + 0.09em = 4.734em).
+ * --mast-ratio is the advance width (in em) of the line that sets the size,
+ * HarfBuzz-measured in Ivar Fine Light: "FAI STUDIO" = 4.764em, "STUDIO" =
+ * 3.314em, "FAI" = 1.320em, then adjusted for tracking and word space.
  * Every length below that uses cq units resolves against this container.
  */
 .cover {
+  background-color: #f9f5ef;
   container-type: inline-size;
   position: relative;
-  overflow-x: clip;
-  background: var(--c-ivory);
+  z-index: 1; /* collage crops may overlap the next chapter */
+  overflow: clip;
 
   --mast-span: 87.5cqw;
-  --mast-ratio: 4.734;
-  --mast-fit: 1;
   --mast-track: -0.012em;
+  --mast-word: 0.09em;
+  --mast-ratio: 4.734; /* 4.764 - 10 x 0.012 + 0.09 */
+  --mast-fit: 1;
   --mast-size: calc(var(--mast-span) / var(--mast-ratio) * var(--mast-fit));
+  /* Cap height of the line the photograph meets, and the trimmed masthead height. */
   --cap: calc(var(--mast-size) * 0.7);
+  --mast-h: var(--cap);
+  /* Fraction of that cap height the photograph sits behind. */
+  --overlap: 0.3333;
   --mast-top: 36svh;
   /* Distance from the top of the photo canvas to the bottom of the first viewport.
-     Supporting crops are clamped below it: the first frame shows only one photo. */
-  --to-fold: calc(100svh - var(--mast-top) - var(--cap) * 2 / 3);
-  --left-top: max(31cqw, calc(var(--to-fold) + 4svh));
-  --right-top: max(34cqw, calc(var(--to-fold) + 10svh));
+     The three supporting crops share a lift while keeping their stagger. */
+  --to-fold: calc(100svh - var(--mast-top) - var(--mast-h) + var(--cap) * var(--overlap));
+  --gallery-lift: clamp(28px, 11svh, 64px);
+  --left-top: calc(max(31cqw, var(--to-fold) + 4svh) - var(--gallery-lift));
+  --right-top: calc(max(34cqw, var(--to-fold) + 10svh) - var(--gallery-lift));
   --detail-top: calc(var(--left-top) + 25cqw);
 
   padding-top: var(--mast-top);
@@ -32,7 +42,7 @@
 
 .descriptor {
   position: absolute;
-  top: calc(var(--header-h) + 2.4svh);
+  top: calc(var(--hero-clearance) + 2.4svh);
   left: 50%;
   translate: -50% 0;
   width: max-content;
@@ -43,8 +53,9 @@
   color: var(--c-bronze-ink);
 }
 
-.descriptor p + p {
-  color: var(--c-taupe);
+/* GT America (the label style) at a fixed 12.38px, both lines in the one bronze ink. */
+.descriptor p {
+  font-size: 12.38px;
 }
 
 .mast {
@@ -58,7 +69,7 @@
   line-height: 1;
   letter-spacing: var(--mast-track);
   /* Optical word space: the open bowl of the S otherwise visually closes the gap. */
-  word-spacing: 0.09em;
+  word-spacing: var(--mast-word);
   white-space: nowrap;
   color: var(--c-champagne);
   font-kerning: normal;
@@ -84,8 +95,10 @@
 .canvas {
   position: relative;
   z-index: 1;
-  margin-top: calc(var(--cap) / -3);
-  height: calc(var(--detail-top) + 27cqw);
+  margin-top: calc(var(--cap) * var(--overlap) * -1);
+  /* Ends part-way down the right-edge detail: the Studio statement begins beside it,
+     so the collage hands over to the next chapter instead of draining into blank ivory. */
+  height: calc(var(--detail-top) + 7cqw);
 }
 
 .central {
@@ -116,22 +129,23 @@
 .detail {
   left: 88cqw;
   width: 14.5cqw;
-  top: var(--detail-top);
+  top: calc(var(--right-top) - clamp(24px, 3cqw, 52px));
 }
 
-/* --- Portrait and narrow screens: intentional two-line masthead ----------- */
+/* --- Portrait screens: intentional two-line masthead -------------------- */
 @media (max-aspect-ratio: 1/1) {
   .cover {
     --mast-span: 88cqw;
-    /* "STUDIO" advance: 3.314em - 6 x 0.012em */
-    --mast-ratio: 3.242;
-    --mast-top: 33svh;
-    /* Two lines: FAI + STUDIO; the photo meets the lower line. */
-    --to-fold: calc(100svh - var(--mast-top) - var(--mast-size) * 0.86 - var(--cap) * 2 / 3);
+    --mast-ratio: 3.242; /* "STUDIO": 3.314 - 6 x 0.012 */
+    /* V2: ~25% less air between descriptor and masthead, never closer than the
+       descriptor allows on short screens. */
+    --mast-top: max(28svh, calc(var(--hero-clearance) + 3svh + 88px));
+    /* FAI + STUDIO: cap of FAI, line pitch 0.86, cap of STUDIO. */
+    --mast-h: calc(var(--mast-size) * 1.56);
     /* The portrait always runs past the fold, whatever the phone's proportions. */
     --central-w: 76cqw;
     --central-h: max(calc(var(--central-w) * 1.32), calc(var(--to-fold) + 8svh));
-    --left-top: calc(var(--central-h) - 9cqw);
+    --left-top: calc(var(--central-h) - 9cqw - var(--gallery-lift));
     --right-top: calc(var(--left-top) + 46cqw);
     --detail-top: calc(var(--left-top) + 96cqw);
   }
@@ -144,7 +158,7 @@
   }
 
   .descriptor {
-    top: calc(var(--header-h) + 3svh);
+    top: calc(var(--hero-clearance) + 3svh);
   }
 
   .mast {
@@ -180,3 +194,82 @@
     width: 32cqw;
   }
 }
+
+/* --- Tablet portrait: its own staggered composition ----------------------
+   FAI on the left axis, STUDIO indented (an echo of the stacked logo), the
+   portrait set right of centre, the collage in a wider two-column stagger. */
+@media (max-aspect-ratio: 1/1) and (min-width: 600px) {
+  .cover {
+    --mast-span: 88cqw;
+    --studio-indent: 18cqw;
+    /* STUDIO (indented) sets the size, so the line ends on the right gutter. */
+    --mast-size: calc((var(--mast-span) - var(--studio-indent)) / var(--mast-ratio) * var(--mast-fit));
+    --mast-top: max(28svh, calc(var(--hero-clearance) + 3svh + 70px));
+    --central-w: 56cqw;
+    --central-h: max(calc(var(--central-w) * 1.3), calc(var(--to-fold) + 10svh));
+    --left-top: calc(var(--central-h) - 12cqw - var(--gallery-lift));
+    --right-top: calc(var(--left-top) + 30cqw);
+    --detail-top: calc(var(--left-top) + 66cqw);
+  }
+
+  .descriptor {
+    left: var(--gutter);
+    translate: none;
+    text-align: left;
+  }
+
+  .word:last-child {
+    margin-left: var(--studio-indent);
+  }
+
+  .central {
+    margin-left: 38cqw;
+    margin-right: 0;
+  }
+
+  .canvas {
+    height: calc(var(--detail-top) + 34cqw);
+  }
+
+  .left {
+    left: -3cqw;
+    width: 40cqw;
+  }
+
+  .right {
+    left: 58cqw;
+    width: 38cqw;
+  }
+
+  .detail {
+    left: 30cqw;
+    width: 26cqw;
+  }
+}
+.year {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--cap) * var(--overlap) + clamp(12px, 2vw, 32px));
+  left: calc((100cqw - var(--mast-span)) / 2);
+  color: var(--c-bronze-ink);
+  font: 400 clamp(11px, 1vw, 15px)/1 var(--font-sans);
+}
+
+/* Masthead trial: remove this entire block to restore the overlapping cover. */
+.cover {
+  --mast-span: 96cqw;
+  --mast-ratio: 4.734;
+  --mast-size: calc(var(--mast-span) / var(--mast-ratio) * var(--mast-fit));
+  --mast-h: var(--cap);
+  --overlap: 0;
+}
+.mast { white-space: nowrap; line-height: 1; }
+.word { display: inline-block; }
+.word:last-child { margin-left: 0; }
+.central { top: clamp(24px, 3svh, 44px); position: relative; }
+@media (max-aspect-ratio: 1/1) {
+  .central { top: clamp(80px, 25cqw, 200px); }
+}
+/* End masthead trial. */
+
+

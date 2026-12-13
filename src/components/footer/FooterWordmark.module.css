@@ -1,12 +1,17 @@
+/* V2: tight under the legal row, a measured margin at the page end. */
 .wrap {
   padding-inline: clamp(12px, 2.2vw, 40px);
-  padding-bottom: clamp(16px, 2.4vw, 44px);
+  padding-top: clamp(6px, 0.8vw, 14px);
+  padding-bottom: clamp(12px, min(1.8vw, 2.6svh), 30px);
 }
 
 .svg {
   display: block;
   width: 100%;
   height: auto;
+  /* Full width, unless that would make it too tall for a very wide, short screen (it then
+     narrows, centred, so the one-screen footer still holds it). */
+  max-height: 34svh;
   overflow: visible;
 }
 
@@ -21,11 +26,16 @@
   user-select: none;
 }
 
-/* At rest: a restrained, clearly visible outline in muted ivory/bronze. */
+/* The solid version (no `living`; kept, not on the homepage): the brand gold, as the hero's masthead. */
+.solid {
+  fill: var(--c-champagne);
+}
+
+/* The homepage's living wordmark (`living`): at rest a restrained outline in muted ivory/bronze (V2: slightly more present). */
 .outline {
   fill: none;
-  stroke: rgb(214 196 160 / 0.55);
-  stroke-width: 1;
+  stroke: rgb(218 200 164 / 0.74);
+  stroke-width: 1.1;
   vector-effect: non-scaling-stroke;
 }
 
@@ -37,5 +47,9 @@
 @media (forced-colors: active) {
   .outline {
     stroke: CanvasText;
+  }
+
+  .solid {
+    fill: CanvasText;
   }
 }

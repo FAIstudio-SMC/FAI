@@ -31,7 +31,32 @@ npm-debug.log*
 # --- Evaluation-only material: never ship or commit ---------------------------
 # Reference recordings and screenshots are design study material only.
 /assets/references/
-# Supplied font files are for permitted local design evaluation. Their licences
-# are unverified (no licence metadata inside the files). Replace with licensed
-# webfont files before any deployment. See docs/DESIGN.md -> "Fonts".
-/public/fonts/*.woff2
+# (The brand fonts in public/fonts are committed: the owner chose to publish them
+# with the GitHub Pages preview, 2026-12-13.)
+
+# --- Local working material: kept out of the repository ------------------------
+# Design-review screenshots and recordings.
+/docs/evidence/
+# Owner-supplied source images the site does not use (its photographs are derived
+# from public/images by `npm run images`).
+/src/assets/originals/
+# Blender scenes' downloaded assets and textures (heavy; the site uses the renders
+# and models already exported to public/).
+/scripts/*/assets/
+/scripts/*/textures/
+*.blend
+*.blend1
+__pycache__/
+*.pyc
+# Prototype routes (/lab, not linked from the site) and their own assets.
+/src/app/lab/
+/public/lab/palette-to-room/
+/public/lab/velvet-fountain/
+# Scratch output.
+/outputs/
+# Local editor / agent settings.
+/.claude/settings.local.json
+
+# Internal briefs: kept local, never published (owner, 2026-12-13).
+/CLAUDE.md
+/docs/DESIGN.md

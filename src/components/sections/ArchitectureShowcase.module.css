@@ -1,131 +1,593 @@
+/*
+ * Architecture: a wall with a way into each house (see ArchitectureShowcase.tsx).
+ * Walnut background: the .chapter-plate layer (styles/layout.css). Kept short: the wall is one
+ * screen, the close a little over half of one.
+ *
+ * The phone (and any upright screen) first: a row of openings to swipe, each with its line
+ * beneath. A wide screen (landscape, 900px and up): the whole wall at once.
+ */
 .section {
+  --ground: rgb(193 154 91 / 0.32);
+  --sill: rgb(193 154 91 / 0.55);
+  --spill: rgb(232 196 140 / 0.17);
+  --spill-on: rgb(236 204 150 / 0.3);
   position: relative;
   overflow-x: clip;
-  padding-block: var(--section-space);
-  background: var(--c-walnut);
+  padding-block: clamp(72px, 11svh, 132px) clamp(56px, 9svh, 108px);
   color: var(--c-on-dark);
 }
 
-.grid {
-  row-gap: 0;
-  align-items: start;
-}
+/* ———————————————————————————— the wall ———————————————————————————— */
 
-.label {
-  grid-column: 1 / span 4;
-  grid-row: 1;
-}
-
-.section {
-  --title-size: clamp(4rem, 12.6vw, 15rem);
-}
-
-.section .title {
-  grid-column: 1 / -1;
-  grid-row: 2;
+.wall {
   position: relative;
-  z-index: 2;
-  margin-top: clamp(40px, 5vw, 88px);
-  font-size: var(--title-size);
+  padding-inline: var(--gutter);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: min(10.2vw, 3.6rem);
+  font-weight: 300;
+  font-synthesis: none;
+  line-height: 0.86;
+  letter-spacing: -0.012em;
+  text-transform: uppercase;
+  font-kerning: normal;
+  color: var(--c-on-dark);
+}
+
+@supports (text-box: trim-both cap alphabetic) {
+  .title {
+    text-box: trim-both cap alphabetic;
+  }
+}
+
+.notes {
+  display: grid;
+  margin-top: 20px;
+}
+
+.notes > * {
+  grid-area: 1 / 1;
+  align-self: end;
+}
+
+.intro {
+  max-width: 30em;
+  margin: 0;
+  color: rgb(245 241 233 / 0.78);
+  transition:
+    opacity 0.45s var(--ease-soft),
+    transform 0.6s var(--ease-out);
+}
+
+/* A house's own line, in the introduction's place (wide screens only). */
+.note {
+  display: none;
+}
+
+.kind {
   color: var(--c-champagne);
-  white-space: nowrap;
+}
+
+.hook {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-synthesis: none;
+  line-height: 1.22;
+  word-spacing: 0.08em;
+  text-wrap: pretty;
+  color: rgb(245 241 233 / 0.94);
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8em;
+  justify-self: start;
+  padding-bottom: 0.65em;
+  border-bottom: 1px solid rgb(245 241 233 / 0.42);
+  color: var(--c-on-dark);
+}
+
+.ne {
+  width: 0.85em;
+  height: 0.85em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The openings. --H: the tallest; each threshold's size follows from it. Doors stand on the
+   ground line, windows on their sills (--raise above it). */
+.doors {
+  --H: clamp(240px, 44svh, 380px);
+  display: flex;
+  gap: 22px;
+  margin: 30px calc(-1 * var(--gutter)) 0;
+  padding: 0 var(--gutter) 6px;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gutter);
+  scrollbar-width: none;
+}
+
+.doors::-webkit-scrollbar {
+  display: none;
+}
+
+.door {
+  position: relative;
+  flex: 0 0 auto;
+  width: min(76vw, 340px);
+  scroll-snap-align: start;
+}
+
+.door[data-threshold="arch"] {
+  --w: calc(var(--H) * 0.59);
+  --h: var(--H);
+  --r: calc(var(--w) / 2);
+}
+
+.door[data-threshold="slot"] {
+  --w: calc(var(--H) * 0.34);
+  --h: calc(var(--H) * 0.95);
+}
+
+.door[data-threshold="band"] {
+  --w: calc(var(--H) * 0.98);
+  --h: calc(var(--H) * 0.4);
+  --raise: calc(var(--H) * 0.24);
+}
+
+.door[data-threshold="window"] {
+  --w: calc(var(--H) * 0.54);
+  --h: calc(var(--H) * 0.54);
+  --raise: calc(var(--H) * 0.24);
+}
+
+/* The ground line, card by card (one line across the row). */
+.door::before {
+  content: "";
+  position: absolute;
+  top: var(--H);
+  left: 0;
+  width: calc(100% + 22px);
+  height: 1px;
+  background: var(--ground);
+}
+
+.link {
+  display: grid;
+  grid-template-rows: var(--H) auto auto;
+  color: inherit;
+  text-decoration: none;
+  outline-offset: 6px;
+}
+
+.opening {
+  position: relative;
+  align-self: end;
+  justify-self: start;
+  width: min(var(--w), 100%);
+  height: var(--h);
+  margin-bottom: var(--raise, 0px);
+}
+
+/* The light the opening lets fall on the floor (or the sill) below it. */
+.opening::before {
+  content: "";
+  position: absolute;
+  top: calc(100% + var(--raise, 0px) + 1px);
+  left: -22%;
+  right: -22%;
+  height: clamp(26px, 5svh, 52px);
+  background: radial-gradient(50% 100% at 50% 0%, var(--spill), transparent 75%);
+  pointer-events: none;
+  transition: opacity 0.7s var(--ease-soft);
+}
+
+.opening::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: -10px;
+  right: -10px;
+  height: 1px;
+  background: var(--sill);
+  opacity: 0;
+}
+
+.door:is([data-threshold="band"], [data-threshold="window"]) .opening::after {
+  opacity: 1;
+}
+
+/* The cut: the opening's shape, the view beyond it, and the jambs' shadow on that view. */
+.cut {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--r, 0px) var(--r, 0px) 0 0;
+  background: var(--tone);
+}
+
+.cut::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 14px 0 22px -12px rgb(0 0 0 / 0.6),
+    inset 0 18px 26px -16px rgb(0 0 0 / 0.5),
+    inset -5px 0 9px -5px rgb(0 0 0 / 0.38);
   pointer-events: none;
 }
 
-.wide {
-  grid-column: 5 / -1;
-  grid-row: 3;
-  position: relative;
-  z-index: 1;
-  /* Tuck the image under the lower part of the title; bleed to the page edge. */
-  margin-top: calc(-0.24 * var(--title-size));
-  margin-right: calc(-1 * var(--gutter));
+.inner {
+  position: absolute;
+  inset: 0;
 }
 
-.wide figcaption {
-  padding-right: var(--gutter);
+.img {
+  object-fit: cover;
+  transition: transform 1.5s var(--ease-out);
 }
 
-.tall {
-  grid-column: 1 / span 4;
-  grid-row: 3 / span 2;
-  margin-top: clamp(120px, 22vw, 380px);
-}
-
-.text {
-  grid-column: 6 / span 6;
-  grid-row: 4;
-  margin-top: clamp(72px, 9vw, 150px);
-}
-
-.lead {
-  max-width: 17em;
+.name {
+  padding-top: 18px;
   color: var(--c-on-dark);
+  transition: color 0.45s ease;
 }
 
-.body {
-  margin-top: 1.75rem;
-  color: var(--c-on-dark-muted);
+/* Nearer: the view moves deeper, the name turns gold, the light on the floor brightens. */
+@media (hover: hover) {
+  .link:hover .img {
+    transform: scale(1.075);
+  }
+
+  .link:hover .name {
+    color: var(--c-champagne);
+  }
+
+  .link:hover .opening::before {
+    background: radial-gradient(50% 100% at 50% 0%, var(--spill-on), transparent 75%);
+  }
 }
 
-.scope {
+.link:focus-visible .img {
+  transform: scale(1.075);
+}
+
+.link:focus-visible .name {
+  color: var(--c-champagne);
+}
+
+/* Beneath each opening on a phone. */
+.card {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: var(--col-gap);
-  margin-block: 2.5rem 1.75rem;
-  max-width: 34rem;
+  gap: 10px;
+  padding-top: 8px;
 }
 
-.scope li {
-  padding-block: 0.85rem;
-  border-top: 1px solid var(--c-line-dark);
+.card .hook {
+  font-size: 1.3rem;
+}
+
+.card .more {
+  margin-top: 6px;
+}
+
+/* Where you are in the row: each house by its own way in. */
+.whereabouts {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin-top: 26px;
+}
+
+.glyph {
+  width: auto;
+  height: 18px;
+  fill: none;
+  stroke: rgb(245 241 233 / 0.38);
+  stroke-width: 1.2;
+  transition:
+    fill 0.35s ease,
+    stroke 0.35s ease;
+}
+
+.glyph[data-on] {
+  fill: var(--c-champagne);
+  stroke: var(--c-champagne);
+}
+
+/* ———————————————————————————— the close ———————————————————————————— */
+
+.close {
+  --Hs: clamp(200px, 30svh, 280px);
+  display: grid;
+  gap: 34px;
+  padding: clamp(56px, 9svh, 104px) var(--gutter) 0;
+}
+
+.sheetStand {
+  position: relative;
+  display: grid;
+  justify-items: center;
+}
+
+/* The ground line, under the sheet. */
+.sheetStand::before {
+  content: "";
+  position: absolute;
+  top: var(--Hs);
+  left: calc(-1 * var(--gutter));
+  right: calc(-1 * var(--gutter));
+  height: 1px;
+  background: var(--ground);
+}
+
+.sheetStand::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--Hs) + 1px);
+  left: 50%;
+  width: calc(var(--Hs) * 1.1);
+  height: clamp(30px, 6svh, 60px);
+  translate: -50% 0;
+  background: radial-gradient(50% 100% at 50% 0%, rgb(245 236 220 / 0.18), transparent 75%);
+  pointer-events: none;
+}
+
+/* A blank sheet in an opening of its own: squared paper, a house being drawn. */
+.sheet {
+  position: relative;
+  width: calc(var(--Hs) * 0.7);
+  height: var(--Hs);
+  overflow: hidden;
+  border-radius: calc(var(--Hs) * 0.35) calc(var(--Hs) * 0.35) 0 0;
+  background-color: #f3eee4;
+  background-image:
+    linear-gradient(rgb(41 38 34 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(41 38 34 / 0.05) 1px, transparent 1px);
+  background-size: calc(var(--Hs) / 16.5) calc(var(--Hs) / 16.5);
+  background-position: 50% 0;
+  box-shadow:
+    inset 14px 0 22px -12px rgb(0 0 0 / 0.26),
+    inset 0 18px 26px -16px rgb(0 0 0 / 0.2);
+}
+
+.drawing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.axis {
+  stroke: rgb(41 38 34 / 0.2);
+  stroke-dasharray: 6 4 1 4;
+}
+
+.springLine {
+  stroke: rgb(41 38 34 / 0.14);
+}
+
+.mark {
+  stroke: rgb(125 97 57 / 0.6);
+}
+
+.line {
+  stroke: rgb(41 38 34 / 0.68);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+.toCome {
+  stroke: rgb(41 38 34 / 0.18);
+  stroke-dasharray: 2 4;
+}
+
+/* Drawn as the close arrives (the script arms it; without one, it is simply drawn). */
+.close[data-armed] .line {
+  stroke-dashoffset: 1;
+}
+
+.close[data-armed] :is(.pencil, .toCome) {
+  opacity: 0;
+}
+
+.close[data-drawn] .line {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 2.6s cubic-bezier(0.45, 0, 0.2, 1) 0.3s;
+}
+
+.close[data-drawn] .pencil {
+  opacity: 1;
+  transition: opacity 0.6s ease 2.4s;
+}
+
+.close[data-drawn] .toCome {
+  opacity: 1;
+  transition: opacity 0.8s ease 2.8s;
+}
+
+.askKicker {
+  margin: 0;
+  color: var(--c-champagne);
+}
+
+.askTitle {
+  margin: 16px 0 0;
+  font-family: var(--font-display);
+  font-size: min(12.4vw, 4.2rem);
+  font-weight: 300;
+  font-synthesis: none;
+  line-height: 0.92;
+  letter-spacing: -0.012em;
+  text-transform: uppercase;
   color: var(--c-on-dark);
 }
 
-@media (max-width: 1100px) {
-  .tall {
-    grid-column: 1 / span 5;
+.askTitle span {
+  display: block;
+}
+
+.askBody {
+  max-width: 30em;
+  margin: 22px 0 0;
+  color: rgb(245 241 233 / 0.8);
+}
+
+/* "Begin a project" (components/ui/FramedCta), standing on the ground line beside the sheet. */
+.cta {
+  margin-top: clamp(28px, 4.4svh, 44px);
+}
+
+/* ———————————————————————— a wide screen: the whole wall ———————————————————————— */
+
+@media (min-width: 900px) and (orientation: landscape) {
+  .head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 48px;
   }
 
-  .text {
-    grid-column: 7 / -1;
+  .title {
+    font-size: clamp(3rem, 0.5rem + 5.6vw, 8.5rem);
+  }
+
+  .notes {
+    flex: none;
+    width: clamp(300px, 28vw, 460px);
+    margin: 0;
+  }
+
+  .intro {
+    font-size: clamp(1rem, 0.82rem + 0.3vw, 1.1875rem);
+    line-height: 1.55;
+  }
+
+  .note {
+    display: grid;
+    align-content: end;
+    gap: 14px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px);
+    transition:
+      opacity 0.45s var(--ease-soft),
+      transform 0.6s var(--ease-out),
+      visibility 0s linear 0.45s;
+  }
+
+  .note .hook {
+    margin: 0;
+    font-size: clamp(1.3rem, 0.7rem + 1.05vw, 2rem);
+  }
+
+  .note .kind {
+    margin: 0;
+  }
+
+  .note .more {
+    margin-top: 6px;
+  }
+
+  .note[data-on] {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+      opacity 0.5s var(--ease-soft) 0.08s,
+      transform 0.7s var(--ease-out) 0.08s,
+      visibility 0s;
+  }
+
+  .intro[data-off] {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  .doors {
+    --H: clamp(280px, min(54svh, 29vw), 580px);
+    position: relative;
+    justify-content: space-between;
+    gap: 24px;
+    margin: clamp(30px, 6.5svh, 72px) 0 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  /* One ground line across the wall, edge to edge. */
+  .doors::before {
+    content: "";
+    position: absolute;
+    top: var(--H);
+    left: calc(-1 * var(--gutter));
+    right: calc(-1 * var(--gutter));
+    height: 1px;
+    background: var(--ground);
+  }
+
+  .door {
+    width: auto;
+  }
+
+  .door::before {
+    display: none;
+  }
+
+  .opening {
+    width: var(--w);
+  }
+
+  .card,
+  .whereabouts {
+    display: none;
+  }
+
+  .close {
+    --Hs: clamp(240px, 46svh, 460px);
+    grid-template-columns: auto minmax(0, 34rem);
+    justify-content: center;
+    align-items: end;
+    column-gap: clamp(56px, 9vw, 180px);
+    padding-top: clamp(64px, 10svh, 128px);
+  }
+
+  .sheetStand::before {
+    left: -100vw;
+    right: -100vw;
+  }
+
+  /* The text stands on the same ground as the sheet. */
+  .ask {
+    padding-bottom: 2px;
+  }
+
+  .askTitle {
+    font-size: clamp(3rem, 0.6rem + 4.4vw, 6.75rem);
+  }
+
+  .askTitle span + span {
+    padding-left: 0.9em;
   }
 }
 
-@media (max-width: 760px) {
-  .section {
-    /* "Architecture" advances 4.38em in Ivar Fine: never wider than the column. */
-    --title-size: min(4rem, calc((100vw - 2 * var(--gutter)) / 4.5));
-  }
-
-  .section .title {
-    margin-top: 32px;
-  }
-
-  .wide {
-    grid-column: 1 / -1;
-    grid-row: 3;
-    margin-top: calc(-0.24 * var(--title-size));
-    margin-left: calc(-1 * var(--gutter));
-  }
-
-  .wide figcaption {
-    padding-inline: var(--gutter);
-  }
-
-  .tall {
-    grid-column: 2 / -1;
-    grid-row: 4;
-    margin-top: 72px;
-  }
-
-  .text {
-    grid-column: 1 / -1;
-    grid-row: 5;
-    margin-top: 64px;
-  }
-
-  .scope {
-    grid-template-columns: 1fr;
+@media (prefers-reduced-motion: reduce) {
+  .intro,
+  .note,
+  .img,
+  .name,
+  .opening::before {
+    transition: none;
   }
 }

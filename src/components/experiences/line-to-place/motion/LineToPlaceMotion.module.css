@@ -1,0 +1,618 @@
+/*
+ * Line to Place, the motion study: a pinned stage over a scroll of five screens and a third.
+ * The canvas fills the stage; the type sits on the same page around it.
+ * Portrait matches the scene's own test: width / height ≤ 0.9.
+ */
+
+.ltm {
+  /* The homepage's page (as the hero and the studio statement). */
+  --ltm-page: #f9f5ef;
+  --gap: clamp(1.1rem, 1.6vw, 1.75rem);
+  --edge: clamp(24px, 3.4vw, 56px);
+  --col-gap: clamp(1.25rem, 2.6vw, 2.75rem);
+  --row-gap: clamp(0.9rem, 2.4svh, 1.6rem);
+  /* Set by the timeline: the page gives way (--page 1 → 0) and the photograph takes over (--over
+     0 → 1); then it is held between two lines (--hold 0 → 1) and drifts while it rests (--drift). */
+  --page: 1;
+  --over: 0;
+  --hold: 0;
+  --drift: 0;
+  /* The band the photograph comes to rest in (the page measures it: --b-*), and the foot beneath. */
+  --band-top: calc(var(--edge) + clamp(1.5rem, 4.2svh, 3rem));
+  --foot: clamp(7.5rem, 22svh, 12rem);
+  --band-h: calc(100svh - var(--band-top) - var(--foot));
+  --plan-w: clamp(9rem, calc(2 * (var(--foot) - var(--row-gap) - var(--edge))), 16rem);
+  --fs-hold: clamp(2rem, 0.8rem + 2.5vw, 3.75rem);
+  /* The photograph's scale while it is gathered. */
+  --s: calc(1 - var(--hold) * (1 - var(--b-s, 1)));
+  position: relative;
+  color: var(--c-ink);
+  background: var(--ltm-page);
+}
+
+/* Seven screens and a third of scroll (END in the score), plus the stage itself; on the homepage,
+   the lead before the score's first rest, where the opening is written (LEAD_HOME). */
+.track {
+  position: relative;
+  height: calc(830svh + var(--lead, 0) * 100svh);
+}
+
+.ltm[data-variant="home"] {
+  --lead: 0.7;
+  /* The curtain: it lies over the next chapter's sheet and lifts away from it (WholeDesign, which
+     also casts its shadow). */
+  z-index: 1;
+  --tuck: 20svh;
+}
+
+/* On the homepage the blank sheet is tucked a little way under the studio statement's foot (which
+   lies above it), so the pencil guide is ruled about half a screen below the disciplines rather
+   than most of one. Only where the sheet comes up blank: not as the reduced-motion composition
+   or the text fallback, whose tops carry content. */
+@media (prefers-reduced-motion: no-preference) {
+  .ltm[data-variant="home"]:not([data-fallback]) {
+    margin-top: calc(-1 * var(--tuck));
+  }
+}
+
+
+/* Development preview (?embed): a stand-in for the homepage chapter before this one, so the
+   arrival by scroll can be reviewed here. */
+.embed {
+  display: grid;
+  align-content: end;
+  height: 100svh;
+  padding: var(--edge);
+  color: var(--c-on-dark-muted);
+  background: var(--c-walnut);
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+/* The view: scaled about the house and moved into the band, its top and bottom cut on the lines. */
+.view {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform-origin: 50% var(--b-f, 50%);
+  transform: translate3d(0, calc(var(--hold) * var(--b-ty, 0px)), 0) scale(var(--s));
+  clip-path: inset(calc(var(--hold) * var(--b-y0, 0px)) 0 calc(var(--hold) * var(--b-yb, 0px)) 0);
+}
+
+.ltm[data-ready] .view {
+  opacity: 1;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% var(--b-f, 50%);
+  transform: scale(calc(1 + 0.035 * var(--drift)));
+}
+
+/* Measured only. */
+.band {
+  position: absolute;
+  top: var(--band-top);
+  right: var(--gutter);
+  left: var(--gutter);
+  height: var(--band-h);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Two lines ruled across the page, riding on the photograph's top and bottom as it is gathered. */
+.rule {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  left: 0;
+  height: 1px;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.ltm[data-ready] .rule {
+  visibility: visible;
+}
+
+.rule > span {
+  display: block;
+  height: 100%;
+  background: var(--c-ink);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+.ruleTop {
+  top: calc(var(--hold) * var(--b-ty, 0px) + var(--b-f, 0px) + (var(--hold) * var(--b-y0, 0px) - var(--b-f, 0px)) * var(--s));
+}
+
+.ruleBottom {
+  top: calc(
+    var(--hold) * var(--b-ty, 0px) + var(--b-f, 0px) + (var(--b-h, 100svh) - var(--hold) * var(--b-yb, 0px) - var(--b-f, 0px)) * var(--s) - 1px
+  );
+}
+
+/* Editorial frame ---------------------------------------------------------- */
+.head {
+  position: absolute;
+  z-index: 3;
+  top: var(--edge);
+  right: var(--gutter);
+  left: var(--gutter);
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  pointer-events: none;
+}
+
+/* Like the names on a drawing, the labels mask the lines that pass behind them, until
+   the page becomes the photograph; over its sky, the small type is set in ink. */
+.label,
+.study {
+  margin: 0;
+  padding: 0.2em 0.45em;
+  margin-inline: -0.45em;
+  background: color-mix(in srgb, var(--ltm-page) calc(var(--page) * 100%), transparent);
+}
+
+.label {
+  color: color-mix(in srgb, var(--c-bronze-ink), var(--c-ink) calc(var(--over) * 100%));
+}
+
+.study {
+  color: color-mix(in srgb, var(--c-taupe), var(--c-ink) calc(var(--over) * 100%));
+  text-align: right;
+}
+
+.captions {
+  position: absolute;
+  z-index: 2;
+  bottom: var(--edge);
+  left: var(--gutter);
+  display: grid;
+  width: min(31rem, calc(100% - 2 * var(--gutter)));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.caption {
+  display: grid;
+  grid-area: 1 / 1;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  align-items: baseline;
+  align-self: end;
+  /* As the labels: a piece of the page behind it, unseen on the page, so a caption that rests
+     over the ground (matter rising) still reads. */
+  padding: 0.5em 0.85em;
+  margin: -0.5em -0.85em;
+  background: color-mix(in srgb, var(--ltm-page) calc(var(--page) * 100%), transparent);
+}
+
+.captionIndex {
+  color: var(--c-bronze);
+}
+
+.captionText {
+  margin: 0;
+  color: var(--c-ink);
+}
+
+.cue {
+  position: absolute;
+  z-index: 2;
+  right: var(--gutter);
+  bottom: var(--edge);
+  margin: 0;
+  color: var(--c-taupe);
+}
+
+.cueText {
+  display: inline-block;
+}
+
+/* The last word, set in the sky above the house: high and to the left, and never taller than
+   the sky leaves room for (on wide, short screens the house fills more of the height). */
+.finale {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--edge) + clamp(1.5rem, 4.5svh, 3rem));
+  left: calc(var(--gutter) * 0.6);
+  pointer-events: none;
+}
+
+.finale .place {
+  margin: 0;
+  font-size: min(var(--fs-display-xl), 19svh);
+  color: var(--c-ink);
+}
+
+/* The close: the headline over the photograph's sky, as on the poster; beneath the lower
+   line, the plan it was taken from, the credit and the way on. ---------------- */
+.close {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.close .headline {
+  position: absolute;
+  top: calc(var(--band-top) + clamp(1.25rem, 4svh, 2.75rem));
+  left: calc(var(--gutter) + clamp(1.25rem, 2.6vw, 3rem));
+  margin: 0;
+  font-size: var(--fs-hold);
+  line-height: 1.02;
+  color: var(--c-ink);
+}
+
+.headLine {
+  display: block;
+  white-space: nowrap;
+}
+
+.headIndent {
+  padding-left: 1.15em;
+}
+
+.foot {
+  position: absolute;
+  top: calc(var(--band-top) + var(--band-h) + var(--row-gap));
+  right: var(--gutter);
+  left: var(--gutter);
+  display: grid;
+  grid-template-columns: var(--plan-w) minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr;
+  column-gap: var(--col-gap);
+  row-gap: 0.45rem;
+  align-items: start;
+}
+
+.plan {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-template-rows: subgrid;
+  grid-column: 1 / 3;
+  grid-row: 1 / 3;
+  margin: 0;
+}
+
+.planDrawing {
+  display: block;
+  grid-row: 1 / 3;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.planCaption {
+  grid-column: 2;
+  grid-row: 1;
+  color: var(--c-bronze-ink);
+}
+
+.closeCredit {
+  grid-column: 2;
+  grid-row: 2;
+  margin: 0;
+  color: var(--c-taupe);
+}
+
+.cta {
+  grid-column: 3;
+  grid-row: 1 / 3;
+  pointer-events: auto;
+  visibility: hidden;
+}
+
+/* Drawn by their dash offset (1 → 0); the long gap keeps the next dash off the line's end. */
+.planWall {
+  fill: none;
+  stroke: var(--c-ink);
+  stroke-dasharray: 1 2;
+}
+
+.planHair {
+  fill: none;
+  stroke: var(--c-taupe);
+  stroke-dasharray: 1 2;
+}
+
+.planGlass {
+  fill: none;
+  stroke: var(--c-bronze);
+  stroke-dasharray: 1 2;
+}
+
+.planHair:not([data-plan-line]) {
+  stroke-dasharray: none;
+}
+
+.planRoof {
+  fill: none;
+  stroke: var(--c-taupe);
+}
+
+.planInk {
+  fill: var(--c-ink);
+  stroke: var(--c-ink);
+}
+
+.planText {
+  font-family: var(--font-sans);
+  font-size: 1.7px;
+  letter-spacing: 0.08em;
+  stroke: none;
+}
+
+.planCone {
+  fill: color-mix(in srgb, var(--c-bronze) 16%, transparent);
+  stroke: var(--c-bronze);
+}
+
+.planStation {
+  fill: var(--c-bronze);
+}
+
+/* Until the stage is ready, only the frame shows (the opening writes the rest). */
+.ltm:not([data-ready], [data-fallback]) :is(.captions, .cue, .close),
+.ltm:not([data-ready]) .finale {
+  visibility: hidden;
+}
+
+/* Notes pinned to the model: a point, a fine leader, the words. ----------- */
+.notes {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.note {
+  --r: 0;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  color: var(--c-bronze-ink);
+  visibility: hidden;
+}
+
+.ltm[data-ready] .note {
+  visibility: visible;
+}
+
+.note::before {
+  position: absolute;
+  top: -2.5px;
+  left: -2.5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  transform: scale(min(1, calc(var(--r) * 3)));
+  content: "";
+}
+
+.note::after {
+  position: absolute;
+  background: currentColor;
+  opacity: 0.6;
+  content: "";
+}
+
+.note > span {
+  position: absolute;
+  white-space: nowrap;
+  clip-path: inset(-0.2em calc((1 - var(--r)) * 100%) -0.2em 0);
+}
+
+.note[data-side="above"] > span {
+  bottom: 0;
+  left: 0;
+  transform: translate(-50%, calc(var(--gap) * -1));
+}
+
+.note[data-side="below"] > span {
+  top: 0;
+  left: 0;
+  transform: translate(-50%, var(--gap));
+}
+
+.note[data-side="left"] > span {
+  top: 0;
+  right: 0;
+  transform: translate(calc(var(--gap) * -1), -50%);
+}
+
+.note[data-side="right"] > span {
+  top: 0;
+  left: 0;
+  transform: translate(var(--gap), -50%);
+}
+
+.note[data-side="above"]::after,
+.note[data-side="below"]::after {
+  left: -0.5px;
+  width: 1px;
+  height: calc((var(--gap) - 0.45rem) * var(--r));
+}
+
+.note[data-side="above"]::after {
+  bottom: 0.2rem;
+}
+
+.note[data-side="below"]::after {
+  top: 0.2rem;
+}
+
+.note[data-side="left"]::after,
+.note[data-side="right"]::after {
+  top: -0.5px;
+  width: calc((var(--gap) - 0.45rem) * var(--r));
+  height: 1px;
+}
+
+.note[data-side="left"]::after {
+  right: 0.2rem;
+}
+
+.note[data-side="right"]::after {
+  left: 0.2rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .view {
+    transition: opacity 1.2s var(--ease-soft);
+  }
+}
+
+/* Reduced motion: the finished composition, then every caption listed beneath it.
+   Without WebGL: the words alone, in reading order. */
+.ltm[data-static] .track,
+.ltm[data-fallback] .track {
+  height: auto;
+}
+
+.ltm[data-static] .stage {
+  position: relative;
+  height: auto;
+  padding-top: 100svh;
+}
+
+.ltm[data-static] .view {
+  bottom: auto;
+  height: 100svh;
+}
+
+.ltm[data-static] .captions {
+  position: relative;
+  bottom: auto;
+  left: auto;
+  margin: clamp(2.5rem, 7svh, 5rem) var(--gutter) clamp(4rem, 10svh, 7rem);
+}
+
+.ltm[data-static] .rule > span {
+  transform: none;
+}
+
+.ltm[data-fallback] .stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(2rem, 5svh, 3.5rem);
+  height: auto;
+  min-height: 100svh;
+  padding: var(--edge) var(--gutter) clamp(4rem, 10svh, 7rem);
+}
+
+.ltm[data-fallback] :is(.head, .finale, .captions, .close, .headline, .foot) {
+  position: static;
+  width: auto;
+  height: auto;
+}
+
+.ltm[data-fallback] .close {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.ltm[data-fallback] .foot {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ltm[data-fallback] :is(.closeCredit, .cta) {
+  grid-column: 1;
+  grid-row: auto;
+  visibility: visible;
+}
+
+.ltm[data-static] .captions,
+.ltm[data-fallback] .captions {
+  gap: 0.6rem;
+}
+
+.ltm[data-static] .caption,
+.ltm[data-fallback] .caption {
+  grid-area: auto;
+  clip-path: none !important;
+}
+
+.ltm[data-static] .notes,
+.ltm[data-static] .cue,
+.ltm[data-fallback] .notes,
+.ltm[data-fallback] .cue,
+.ltm[data-fallback] .view,
+.ltm[data-fallback] .band,
+.ltm[data-fallback] .plan,
+.ltm[data-fallback] .rule {
+  display: none;
+}
+
+/* Portrait ------------------------------------------------------------------- */
+@media (max-aspect-ratio: 9/10) {
+  /* The close, stacked: the headline on the page, the photograph between the lines beneath it,
+     then the credit and the way on (the plan is left out). */
+  .ltm {
+    --fs-hold: clamp(2rem, 8.6vw, 3rem);
+    --band-top: max(26svh, calc(var(--edge) + 3.6rem + 2.1 * var(--fs-hold) + 1.25rem));
+    --foot: clamp(8.5rem, 26svh, 12rem);
+  }
+
+  .head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+
+  .note[data-portrait-hidden] {
+    display: none;
+  }
+
+  .study {
+    text-align: left;
+  }
+
+  .caption {
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+  }
+
+  .cue {
+    display: none;
+  }
+
+  .close .headline {
+    top: calc(var(--edge) + 3.6rem);
+    left: var(--gutter);
+  }
+
+  .finale {
+    top: calc(var(--edge) + clamp(2.5rem, 8svh, 6rem));
+    left: var(--gutter);
+  }
+
+  .foot {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    row-gap: 1.1rem;
+  }
+
+  .plan {
+    display: none;
+  }
+
+  .closeCredit,
+  .cta {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}

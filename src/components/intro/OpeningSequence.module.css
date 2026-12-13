@@ -13,16 +13,36 @@
   display: grid;
 }
 
-/* Failsafe: if scripts never take over, lift the cover after ~4.2s. */
+/*
+ * CSS choreography for devices whose scripts arrive late (or never): at
+ * --intro-deadline the cover lifts by itself with the same curve as the GSAP
+ * path (EASE_LIFT ≈ cubic-bezier(.62, 0, .22, 1)); the hero settles in
+ * globals.css. Scripts that arrive in time switch to "running" and take over.
+ */
 :global(html[data-intro="pending"]) .cover {
-  animation: cover-failsafe 0.9s var(--ease-in-out) 4.2s forwards;
+  animation: cover-lift 1.3s cubic-bezier(0.62, 0, 0.22, 1) var(--intro-deadline) forwards;
 }
 
-@keyframes cover-failsafe {
+:global(html[data-intro="pending"]) .logoWrap {
+  animation: logo-out 0.97s cubic-bezier(0.55, 0, 0.75, 0.2) calc(var(--intro-deadline) + 0.05s) forwards;
+}
+
+@keyframes cover-lift {
   to {
     transform: translateY(-100%);
     visibility: hidden;
   }
+}
+
+@keyframes logo-out {
+  to {
+    opacity: 0;
+    transform: translateY(14vh);
+  }
+}
+
+.logoWrap {
+  display: inline-block;
 }
 
 .logo {

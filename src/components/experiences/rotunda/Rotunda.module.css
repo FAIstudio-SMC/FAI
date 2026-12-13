@@ -1,0 +1,390 @@
+/*
+ * The Rotunda. Without WebGL (or with reduced motion) this is an editorial
+ * column of prints with captions under the chapter's introduction.
+ *
+ * In WebGL mode ([data-mode="webgl"]) the installation is drawn on a sticky
+ * stage, pinned while a scroll track of --rotunda-units (set by the scene from
+ * its timeline) × --rotunda-unit passes. The introduction is set on the page
+ * beside the door and carried with it by the scene; the column stays for
+ * assistive technology only.
+ */
+.rotunda {
+  position: relative;
+  background: var(--c-ivory);
+  --print-w: clamp(260px, 23vw, 440px);
+  --print-h: calc(var(--print-w) * 1.25);
+  --print-gap: clamp(16px, 1.6vw, 28px);
+  /* Scroll per unit of the installation's timeline (about 7.5 screens in all). */
+  --rotunda-unit: 46svh;
+}
+
+/* --- Introduction -------------------------------------------------------- */
+.intro {
+  padding-top: var(--section-space);
+  align-items: end;
+}
+
+.chapter {
+  grid-column: 1 / span 4;
+  grid-row: 1;
+}
+
+.title {
+  grid-column: 1 / span 7;
+  grid-row: 2;
+  margin-top: clamp(32px, 4vw, 64px);
+  color: var(--c-ink);
+}
+
+.lead {
+  grid-column: 8 / span 4;
+  grid-row: 2;
+  color: var(--c-taupe);
+}
+
+/* --- Installation ---------------------------------------------------------- */
+.installation,
+.stage {
+  position: relative;
+}
+
+.canvas,
+.overlay {
+  display: none;
+}
+
+.rotunda[data-mode="webgl"] .installation {
+  height: calc(100svh + var(--rotunda-units, 16) * var(--rotunda-unit));
+}
+
+.rotunda[data-mode="webgl"] .stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.rotunda[data-mode="webgl"] .canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The entrance text, set on the page beside the door like an exhibition's wall text. */
+.rotunda[data-mode="webgl"] .intro {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  left: var(--gutter);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  width: min(34rem, 36vw);
+  padding: 0;
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+}
+
+.rotunda[data-mode="webgl"] .title {
+  margin-top: clamp(20px, 2.2vw, 34px);
+  font-size: var(--fs-display-m);
+}
+
+.rotunda[data-mode="webgl"] .lead {
+  max-width: 24em;
+  margin-top: clamp(16px, 1.8vw, 26px);
+}
+
+.rotunda[data-mode="webgl"] .overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  pointer-events: none;
+  opacity: 0;
+}
+
+/* The gallery label of the room in the light. */
+.labels {
+  position: absolute;
+  left: var(--gutter);
+  bottom: clamp(32px, 8svh, 96px);
+  width: min(26vw, 360px);
+}
+
+.label {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: grid;
+  gap: 0.6rem;
+  width: 100%;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.45s var(--ease-out),
+    transform 0.8s var(--ease-out);
+}
+
+.label[data-active] {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.1s;
+}
+
+.count {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--c-bronze);
+}
+
+.countRule {
+  display: inline-block;
+  width: 28px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.6;
+}
+
+.name {
+  color: var(--c-ink);
+}
+
+.note {
+  max-width: 24em;
+  color: var(--c-taupe);
+}
+
+.materials {
+  color: var(--c-bronze-ink);
+}
+
+/* Over the lit room (mid-tone stone, not the page), small text needs ink. */
+.label .count {
+  color: var(--c-bronze-ink);
+}
+
+.label .note,
+.label .materials {
+  color: var(--c-ink);
+}
+
+/* The hour and a key plan: where the visitor stands, where the sun falls. */
+.key {
+  position: absolute;
+  right: var(--gutter);
+  bottom: clamp(32px, 8svh, 96px);
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(14px, 1.4vw, 22px);
+  color: var(--c-bronze-ink);
+}
+
+.clock {
+  display: grid;
+  justify-items: end;
+  gap: 0.4rem;
+}
+
+.time {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: var(--fs-display-s);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--c-ink);
+}
+
+.daypart {
+  color: var(--c-ink);
+}
+
+.plan {
+  width: clamp(64px, 5.4vw, 84px);
+  height: auto;
+  overflow: visible;
+}
+
+.planWall,
+.planWork,
+.planView {
+  vector-effect: non-scaling-stroke;
+  stroke: currentColor;
+  stroke-width: 1px;
+}
+
+.planWall {
+  fill: none;
+}
+
+.planWork {
+  stroke-width: 2px;
+  opacity: 0.55;
+}
+
+.planView {
+  fill: currentColor;
+  fill-opacity: 0.12;
+  stroke-opacity: 0.5;
+}
+
+.planSun {
+  fill: var(--c-champagne);
+}
+
+.planEye {
+  fill: var(--c-ink);
+}
+
+/* --- The column (static layout; read by assistive technology in WebGL mode) - */
+.column {
+  display: grid;
+  row-gap: var(--print-gap);
+  padding-block: var(--section-space);
+}
+
+.figure {
+  display: grid;
+  grid-template-columns: 1fr var(--print-w) 1fr;
+  column-gap: var(--col-gap);
+  align-items: end;
+  padding-inline: var(--gutter);
+}
+
+.print {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1;
+  width: var(--print-w);
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+}
+
+.image {
+  object-fit: cover;
+}
+
+.caption {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: end;
+  display: grid;
+  gap: 0.5rem;
+  max-width: 22em;
+  text-align: right;
+}
+
+.caption .count {
+  justify-content: flex-end;
+}
+
+.captionName {
+  color: var(--c-ink);
+}
+
+.rotunda[data-mode="webgl"] .column {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* --- Tablet and phone -------------------------------------------------------- */
+@media (max-width: 1100px) {
+  .rotunda {
+    --print-w: 34vw;
+  }
+
+  .title {
+    grid-column: 1 / span 9;
+  }
+
+  .lead {
+    grid-column: 1 / span 8;
+    grid-row: 3;
+    margin-top: 1.5rem;
+  }
+}
+
+/* Portrait screens: the text above the door, the door low in the frame. */
+@media (max-aspect-ratio: 1/1) {
+  .rotunda {
+    --rotunda-unit: 42svh;
+  }
+
+  .rotunda[data-mode="webgl"] .intro {
+    bottom: auto;
+    right: var(--gutter);
+    width: auto;
+    justify-content: flex-start;
+    padding-top: clamp(64px, 10svh, 120px);
+  }
+
+  .rotunda[data-mode="webgl"] .lead {
+    max-width: 30em;
+  }
+
+  .labels {
+    bottom: clamp(24px, 5svh, 48px);
+    width: calc(100% - 2 * var(--gutter) - 100px);
+  }
+
+  /* The hour stays (it carries the story of the day), stacked over the plan. */
+  .key {
+    bottom: clamp(24px, 5svh, 48px);
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.75rem;
+  }
+
+  .plan {
+    width: 60px;
+  }
+}
+
+@media (max-width: 760px) {
+  .rotunda {
+    --print-w: 60vw;
+  }
+
+  .title,
+  .lead {
+    grid-column: 1 / -1;
+  }
+
+  .label {
+    gap: 0.35rem;
+  }
+
+  .name {
+    font-size: var(--fs-display-s);
+  }
+
+  .figure {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    row-gap: 1rem;
+  }
+
+  .print {
+    grid-column: 1;
+  }
+
+  .caption {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+    text-align: left;
+  }
+
+  .caption .count {
+    justify-content: flex-start;
+  }
+}

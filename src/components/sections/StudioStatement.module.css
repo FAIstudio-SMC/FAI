@@ -1,66 +1,163 @@
+.section, .stage { background-color: #f9f5ef; }
 .section {
   position: relative;
-  padding-block: clamp(40px, 6vw, 96px) var(--section-space);
-  background: var(--c-ivory);
+  /* Above Line House, whose blank sheet is tucked a little way under this section's foot. */
+  z-index: 2;
+  padding-block: clamp(48px, 6vw, 112px) clamp(40px, 4vw, 72px);
 }
 
-.label {
-  grid-column: 1 / span 3;
-  align-self: start;
-  margin-top: 0.4em;
+/* The spread: the words first (reading order), the photograph after them. On landscape screens from
+   900px it is set as the studio's poster: one screen exactly, the photograph down the left at nearly
+   the screen's height, the words beside it, left-aligned and set to it as on the owner's poster. */
+.spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: clamp(44px, 11vw, 72px);
+  padding-inline: var(--gutter);
 }
+.copy { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.figure { width: 100%; max-width: 560px; }
+@media (min-width: 900px) and (orientation: landscape) {
+  /* A little more air after the hero before the spread's screen begins (owner, 2026-12-12). */
+  .section { padding-block: clamp(40px, 8svh, 96px) 0; }
+  .spread {
+    box-sizing: border-box;
+    min-height: 100svh;
+    padding-block: 4svh;
+    /* The photograph: 92% of the screen's height (narrower if the screen is); the words take only the
+       width they need, and the pair is centred, with equal margins either side. */
+    --img-w: min(43.5vw, calc(92svh * 5 / 6));
+    --img-h: calc(var(--img-w) * 6 / 5);
+    grid-template-columns: var(--img-w) fit-content(900px);
+    justify-content: center;
+    grid-template-areas: "figure copy";
+    column-gap: clamp(40px, 5vw, 112px);
+    align-items: center;
+    /* The row is as tall as the photograph (not the screen), so the words can be set to its height. */
+    align-content: center;
+    padding-inline: clamp(16px, 2.4vw, 48px);
+  }
+  .figure { grid-area: figure; max-width: none; }
+  /* Set to the owner's poster (assets/references/ref1.png), measured as shares of the photograph's
+     height: the capitals begin 9.9% down, the links' underline ends 5.3% above its foot, and the gaps
+     between "Design", the body, the rule and the links are 4.85%, 6.5% and 6.9%. Space to spare is
+     added above and below the words (65:35, as on the poster), never inside them (owner, 2026-12-12). */
+  .copy {
+    grid-area: copy;
+    align-self: stretch;
+    box-sizing: border-box;
+    padding-block: calc(var(--img-h) * .099) calc(var(--img-h) * .053);
+    /* The statement keeps its size; it comes down a little only where the screen is short, so that it
+       stands to the photograph as on the poster. */
+    --fs: clamp(43px, min(7.7vw, 20svh - 33px, var(--img-h) * .1555), 146px);
+  }
+  .copy::before, .copy::after { content: ""; flex: 65 0 0; }
+  .copy::after { flex-grow: 35; }
+  /* (-.031em: the capitals' height inside the heading's box.) */
+  .copy .statement { font-size: var(--fs); margin-top: -.031em; }
+  /* ("Design" ends .093em above the heading's foot; the body's first line starts 5px into its box.) */
+  .copy .statement + .body { margin-top: calc(var(--img-h) * .0485 - var(--fs) * .093 - 5px); }
+  /* (The body's last baseline is 6px above its foot.) */
+  .copy .body + .rule { margin-top: calc(var(--img-h) * .065 - 6px); }
+  /* (The links' capitals start 16px into the row, rule included.) */
+  .copy .rule + .disciplines { margin-top: calc(var(--img-h) * .069 - 16px); }
+  /* (The underline sits 0.1rem + 3px above the links' foot; see DimensionLink.) */
+  .copy .disciplines { margin-bottom: calc(-0.1rem - 3px); }
+}
+/* A short gold rule between the body and the disciplines. */
+.rule {
+  display: block;
+  width: clamp(48px, 6vw, 104px);
+  height: 1px;
+  background: var(--c-bronze);
+  transform-origin: left center;
+}
+.body + .rule { margin-top: clamp(24px, 4.6svh, 50px); }
+.towerTitle { font-size: clamp(36px, 4.6vw, 90px); line-height: 1; }
+.towerTitle .line { text-transform: none; }
+.stage {
+  width: 100%; margin: auto;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 3%; align-items: center; padding-right: 4vw;
+}
+.model { width: 100%; }
+.plates { position: relative; height: 100svh; }
+.plates img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.inkMask { position: absolute; pointer-events: none; }
+.inkPlate { position: absolute; inset: 0; clip-path: url(#studio-ink-reveal); }
+.sun { position: absolute; top: 13%; left: 47%; width: min(30%, 24svh); z-index: 1; opacity: .61; aspect-ratio: 1; border-radius: 50%; background: #b09062; }
+.text { max-width: 640px; }
+.body { max-width: 43ch; margin-top: clamp(20px, 3vh, 40px); }
+.copy .body { font-family: var(--font-sans); font-size: 13.97px; }
+/* The disciplines: one row of links beneath the lower rule (wrapping on narrow screens). */
+.disciplines {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: clamp(1.75rem, 3.8vw, 4.5rem);
+  row-gap: 0.25rem;
+}
+.rule + .disciplines { margin-top: clamp(14px, 3.4svh, 40px); }
 
 .statement {
-  grid-column: 3 / span 9;
-  color: var(--c-ink);
+  position: relative;
+  width: max-content;
+  max-width: 100%;
+  /* (-.04em: the lines' side padding, so the capitals stand on the rules' left edge; returned on
+     the right, so a column sized to the words never comes up short of them.) */
+  margin: clamp(26px, 4.6svh, 50px) .04em 0 -.04em;
+  font-size: clamp(43px, 7.7vw, 146px);
+  line-height: .91;
 }
-
-.body {
-  grid-column: 8 / span 4;
-  margin-top: clamp(56px, 7vw, 120px);
-  color: var(--c-ink);
+.line {
+  display: block;
+  overflow: clip;
+  padding: .09em .04em;
+  margin-block: -.06em;
+  text-transform: uppercase;
 }
-
-.disciplines {
-  margin-top: 2.25rem;
-  border-top: 1px solid var(--c-line);
-}
-
-.disciplines li {
-  display: flex;
-  gap: 1.5rem;
-  padding-block: 0.95rem;
-  border-bottom: 1px solid var(--c-line);
-  color: var(--c-ink);
-}
-
-.n {
+.line > span { display: block; }
+.statement .line { white-space: nowrap; }
+.signature {
+  display: block;
+  position: relative;
+  width: 3.15em;
+  height: auto;
+  margin: -.48em auto 0;
   color: var(--c-bronze-ink);
-  min-width: 1.5rem;
+  transform: rotate(-5deg);
 }
 
-@media (max-width: 1100px) {
-  .label {
-    grid-column: 1 / -1;
-    margin-bottom: 2.5rem;
-  }
 
-  .statement {
-    grid-column: 1 / span 11;
-  }
-
-  .body {
-    grid-column: 6 / -1;
+@media(max-width: 680px) {
+  .stage { grid-template-columns: 1fr; gap: 0; align-content: center; padding-inline: 4vw; }
+  .plates { height: min(69svh, 125vw); }
+  .text { width: min(100%, 460px); margin: auto; }
+  .statement { font-size: min(10vw, 49px); margin-top: 22px; }
+  .body { line-height: 1.35; margin-top: 14px; }
+}
+@supports (background-clip: text) {
+  .line > span {
+    background: linear-gradient(90deg, var(--c-ink) var(--ink,100%), #b4ac9f var(--ink,100%));
+    background-clip: text;
+    color: transparent;
   }
 }
 
-@media (max-width: 760px) {
-  .statement {
-    grid-column: 1 / -1;
-  }
 
-  .body {
-    grid-column: 1 / -1;
-    margin-top: 48px;
-  }
+
+
+.towerCopy { margin-inline-start: clamp(24px, 4vw, 80px); }
+.towerNote {
+  max-width: 35ch;
+  margin-top: clamp(20px, 3vh, 36px);
+  border-top: 1px solid var(--c-line);
+  padding-top: 14px;
+  font: 400 14px/1.55 var(--font-sans);
+}
+@media (max-width: 680px) {
+  .towerCopy { margin: 18px 4vw 36px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inkPlate { clip-path: none; }
 }

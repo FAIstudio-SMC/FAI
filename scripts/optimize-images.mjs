@@ -35,8 +35,10 @@ async function photos() {
   await mkdir(photoOut, { recursive: true });
   const tones = {};
   for await (const file of walk(srcDir)) {
-    if (!/\.jpe?g$/i.test(file)) continue;
-    const name = path.basename(file).replace(/\.jpe?g$/i, "");
+    // JPEGs anywhere; PNG photographs only in subfolders (the root PNG is the brand logo, below).
+    const isPhoto = /\.jpe?g$/i.test(file) || (/\.png$/i.test(file) && path.dirname(file) !== srcDir);
+    if (!isPhoto) continue;
+    const name = path.basename(file).replace(/\.(jpe?g|png)$/i, "");
     const out = path.join(photoOut, `${name}.jpg`);
     const pipeline = sharp(file).rotate().resize({
       width: LONG_EDGE,
@@ -60,6 +62,16 @@ async function photos() {
     // The room itself without the stair (shown in the detail): linen sofa against
     // the stone wall, so the two Interiors images never repeat a subject.
     { from: "interiors/int-01.jpg", name: "int-01-room", x: 0, y: 0.3, w: 0.7, h: 0.7 },
+    // Object & Grain (furniture prototype): material details lifted out of the
+    // furniture photographs, cut from the originals so they stay sharp when
+    // enlarged. The same fractions place each detail on its photograph
+    // (src/components/experiences/object-grain/object-grain-content.ts).
+    { from: "furniture/furniture-cane-chair.jpg", name: "detail-cane-cord", x: 0.46, y: 0.55, w: 0.24, h: 0.16 },
+    { from: "furniture/furniture-cane-chair.jpg", name: "detail-cane-joint", x: 0.33, y: 0.6, w: 0.16, h: 0.16 },
+    { from: "furniture/furniture-chair.jpg", name: "detail-chair-leather", x: 0.08, y: 0.43, w: 0.26, h: 0.2 },
+    { from: "furniture/furniture-chair.jpg", name: "detail-chair-leg", x: 0.24, y: 0.68, w: 0.18, h: 0.19 },
+    { from: "furniture/furniture-sofa.jpg", name: "detail-sofa-velvet", x: 0.86, y: 0.425, w: 0.105, h: 0.19 },
+    { from: "furniture/furniture-sofa.jpg", name: "detail-sofa-piping", x: 0.66, y: 0.5, w: 0.2, h: 0.16 },
   ];
   for (const c of crops) {
     const file = path.join(srcDir, c.from);

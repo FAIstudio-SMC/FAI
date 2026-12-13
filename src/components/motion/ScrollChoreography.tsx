@@ -39,6 +39,8 @@ export function ScrollChoreography() {
         setUpReveals();
         setUpParallax();
         setUpLines();
+        setUpStudioHeading();
+
       } catch (error) {
         console.warn("[FAI] Scroll motion disabled after a setup error.", error);
         // Returning nothing: revert below restores every element to its static state.
@@ -85,12 +87,39 @@ function setUpReveals() {
   gsap.utils.toArray<HTMLElement>('[data-reveal="image"]').forEach((frame) => {
     const from = frame.dataset.revealFrom ?? "bottom";
     const inner = frame.firstElementChild as HTMLElement | null;
+
+    // Cover-canvas crops: the mask opens with the scroll itself (scrubbed), so the
+    // collage assembles continuously as the page moves rather than on a timer.
+    if (frame.closest("[data-cover]")) {
+      const scrubbed = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: { trigger: frame, start: "top bottom", end: "top 52%", scrub: 0.6 },
+      });
+      scrubbed.fromTo(frame, { clipPath: CLIP_HIDDEN[from] ?? CLIP_HIDDEN.bottom }, { clipPath: CLIP_SHOWN });
+      if (inner) scrubbed.fromTo(inner, { scale: 1.16 }, { scale: 1 }, 0);
+      return;
+    }
+
     const tl = gsap.timeline({
       scrollTrigger: { trigger: frame, start: "top 90%", toggleActions: PLAY_ONCE },
       defaults: { ease: "expo.out" },
     });
     tl.fromTo(frame, { clipPath: CLIP_HIDDEN[from] ?? CLIP_HIDDEN.bottom }, { clipPath: CLIP_SHOWN, duration: 1.6 });
     if (inner) tl.fromTo(inner, { scale: 1.1 }, { scale: 1, duration: 2.1 }, 0);
+  });
+
+  // Dark chapters: the walnut plate widens from an inset panel to full bleed as
+  // the chapter arrives (a transform on a background layer; content unaffected).
+  gsap.utils.toArray<HTMLElement>("[data-plate]").forEach((plate) => {
+    gsap.fromTo(
+      plate,
+      { scaleX: 0.92 },
+      {
+        scaleX: 1,
+        ease: "none",
+        scrollTrigger: { trigger: plate.parentElement, start: "top bottom", end: "top 38%", scrub: 0.5 },
+      },
+    );
   });
 
   gsap.utils.toArray<HTMLElement>('[data-reveal="rule"]').forEach((rule) => {
@@ -173,3 +202,37 @@ function setUpLines() {
     });
   });
 }
+
+function setUpStudioHeading() {
+  const heading = document.querySelector("[data-studio-heading]");
+  if (!heading) return;
+  const strokes = heading.querySelectorAll("path");
+  // (The tower study's ink sequence that followed here now travels with it: components/sections/TowerStudy.tsx.)
+  gsap.from(heading.querySelectorAll("[data-studio-line]"), {
+    yPercent: 112, duration: .85, stagger: .13, ease: "power3.out",
+    scrollTrigger: { trigger: heading, start: "top 83%", toggleActions: PLAY_ONCE },
+  });
+  const writing = gsap.timeline({
+    scrollTrigger: { trigger: heading.querySelector("svg"), start: "top 87%", toggleActions: PLAY_ONCE },
+    delay: .08,
+  });
+  const lengths = Array.from(strokes, stroke => stroke.getTotalLength());
+  const total = lengths.reduce((sum, length) => sum + length, 0);
+  strokes.forEach((stroke, index) => {
+    writing.fromTo(stroke, { attr: { "stroke-dasharray": "1 1", "stroke-dashoffset": 1 } }, {
+      attr: { "stroke-dashoffset": 0 },
+      duration: Math.max(.07, 1.45 * lengths[index] / total),
+      ease: "sine.inOut",
+    });
+  });
+}
+
+
+
+
+
+
+
+
+
+

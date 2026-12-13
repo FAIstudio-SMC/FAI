@@ -4,13 +4,14 @@ import path from "node:path";
 import { test, type Browser, type Page } from "@playwright/test";
 
 /*
- * Visual evidence for design review (not assertions). Writes to docs/evidence/.
+ * Visual evidence for design review (not assertions). Writes to docs/evidence/v2/.
  * Static layout captures use reduced motion so the page is fully composed;
  * intro, cursor and footer captures use full motion.
  * Full-page captures use deviceScaleFactor 1: Chrome cannot render screenshots
  * taller than 16,384 device pixels, which would otherwise wrap the page.
  */
-const OUT = path.join(process.cwd(), "docs", "evidence");
+// V1 evidence is preserved in docs/evidence/v1 (git tag v1-baseline).
+const OUT = path.join(process.cwd(), "docs", "evidence", "v2");
 mkdirSync(OUT, { recursive: true });
 const file = (name: string) => path.join(OUT, name);
 

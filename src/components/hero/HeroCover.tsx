@@ -24,6 +24,7 @@ export function HeroCover() {
       <Masthead />
 
       <div className={styles.canvas}>
+        <span className={styles.year} data-intro-el="fade">©2016</span>
         {/* Art-directed crop: anchored to the bottom so the plaster wall, not the
             ceiling beams, sits behind the glyphs; overscan never reveals the beams. */}
         <EditorialImage
@@ -44,8 +45,8 @@ export function HeroCover() {
           ratio="0.68"
           sizes="(max-aspect-ratio: 1/1) 46vw, 22vw"
           reveal="bottom"
-          innerParallax={6}
-          drift={0.1}
+          innerParallax={7}
+          drift={0.15}
         />
         <EditorialImage
           photo={photos.heroRight}
@@ -54,7 +55,7 @@ export function HeroCover() {
           sizes="(max-aspect-ratio: 1/1) 48vw, 21vw"
           reveal="bottom"
           innerParallax={6}
-          drift={0.05}
+          drift={0.07}
         />
         <EditorialImage
           photo={photos.heroDetail}
@@ -62,10 +63,11 @@ export function HeroCover() {
           ratio="0.667"
           sizes="(max-aspect-ratio: 1/1) 34vw, 15vw"
           reveal="bottom"
-          innerParallax={5}
-          drift={0.18}
+          innerParallax={6}
+          drift={0.24}
         />
       </div>
     </section>
   );
 }
+

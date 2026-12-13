@@ -11,5 +11,14 @@
   "int-01": "#857c7b",
   "int-02": "#3d2f25",
   "int-01-detail": "#62615d",
-  "int-01-room": "#918687"
+  "int-01-room": "#918687",
+  "detail-cane-cord": "#756861",
+  "detail-cane-joint": "#5c493f",
+  "detail-chair-leather": "#8f7469",
+  "detail-chair-leg": "#6e4433",
+  "detail-sofa-velvet": "#a88f8a",
+  "detail-sofa-piping": "#9b8786",
+  "studio-arch": "#876948",
+  "project-courtyard": "#926f48",
+  "project-pavilion": "#9c9690"
 }

@@ -1,26 +1,51 @@
+/*
+ * V2: closer to the Zeggo proportions — CTA, columns, rule, legal row and the
+ * full wordmark fit roughly one desktop viewport; the consultation statement
+ * is larger and the wordmark sits tight under the legal row.
+ *
+ * One screen (the owner's call, 2026-12-11): the footer is exactly as tall as the screen, the
+ * wordmark resting on its bottom edge, so once it is in view there is nothing left to scroll.
+ * Its spacing and the statement's size follow the screen's height as well as its width, so short
+ * laptop screens and phones fit too; a screen too short to hold it all lets it grow, never clip.
+ */
 .footer {
   position: relative;
-  background: var(--c-walnut);
+  z-index: 0; /* beneath the consultation section during the curtain reveal */
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
   color: var(--c-on-dark);
-  padding-top: clamp(96px, 10vw, 168px);
+}
+
+/* The content (the curtain moves it): top block, then the legal row and wordmark on the floor. */
+.inner {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  padding-top: clamp(28px, min(7vw, 8svh), 120px);
 }
 
 .top {
   align-items: start;
-  row-gap: 64px;
+  row-gap: clamp(20px, 4.5svh, 56px);
+  /* The least room left above the legal row's rule. */
+  margin-bottom: clamp(20px, 4svh, 128px);
 }
 
 .cta {
-  grid-column: 1 / span 6;
+  grid-column: 1 / span 7;
 }
 
 .footer .ctaTitle {
   color: var(--c-on-dark);
-  max-width: 11em;
+  font-size: clamp(2.25rem, min(1rem + 4.2vw, 10.5svh), 6rem);
+  line-height: 1;
+  letter-spacing: -0.016em;
+  max-width: 10em;
 }
 
 .ctaIntro {
-  margin-top: 1.75rem;
+  margin-top: clamp(0.9rem, min(1.8vw, 3svh), 2rem);
   color: var(--c-on-dark-muted);
 }
 
@@ -34,11 +59,11 @@
 
 .colTitle {
   color: var(--c-champagne);
-  margin-bottom: 1.4rem;
+  margin-bottom: clamp(0.75rem, 2.2svh, 1.4rem);
 }
 
 .follow {
-  margin-top: 2.4rem;
+  margin-top: clamp(1.1rem, 4svh, 2.4rem);
 }
 
 .links {
@@ -79,7 +104,7 @@
 
 .details {
   display: grid;
-  gap: 1.1rem;
+  gap: clamp(0.6rem, 1.8svh, 1.1rem);
 }
 
 .detail dt {
@@ -92,8 +117,8 @@
 }
 
 .legal {
-  margin-top: clamp(96px, 12vw, 200px);
-  padding-block: 1.25rem;
+  margin-top: auto;
+  padding-block: clamp(0.7rem, 1.8svh, 1.1rem);
   border-top: 1px solid var(--c-line-dark);
   align-items: center;
   row-gap: 0.5rem;
@@ -126,7 +151,8 @@
   color: var(--c-champagne-light);
 }
 
-@media (max-width: 1100px) {
+/* Stacked (the statement above the columns) only where the columns would be too narrow beside it. */
+@media (max-width: 900px) {
   .cta {
     grid-column: 1 / -1;
   }
@@ -153,23 +179,55 @@
   }
 }
 
+/* Phones: the index and the social names run as rows of words, Email and Telephone stand side by
+   side, and "Back to top" shares the copyright's line, so the whole footer fits one screen. */
 @media (max-width: 760px) {
-  .colIndex {
-    grid-column: 1 / span 2;
+  .inner {
+    padding-top: clamp(16px, 3svh, 28px);
   }
 
+  .top {
+    row-gap: clamp(14px, 3svh, 28px);
+    margin-bottom: clamp(14px, 3svh, 28px);
+  }
+
+  .colTitle {
+    margin-bottom: clamp(0.5rem, 1.4svh, 0.9rem);
+  }
+
+  .follow {
+    margin-top: clamp(0.9rem, 2.6svh, 1.6rem);
+  }
+
+  .colIndex,
   .colContact {
     grid-column: 1 / -1;
   }
 
-  .copyright,
-  .privacy,
-  .imagery {
-    grid-column: 1 / -1;
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.25rem;
+    row-gap: 0.1rem;
+  }
+
+  .details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+  }
+
+  .copyright {
+    grid-column: 1 / span 2;
   }
 
   .top_link {
+    grid-row: 1;
+    grid-column: 3 / -1;
+    justify-self: end;
+  }
+
+  .privacy,
+  .imagery {
     grid-column: 1 / -1;
-    justify-self: start;
   }
 }

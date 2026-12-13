@@ -17,6 +17,13 @@ html {
   background: var(--c-ivory);
   color: var(--c-ink);
   color-scheme: light;
+  /* The page's own scrollbar is not shown (the owner's call): appearing as the opening released
+     the page, it narrowed it and jolted the settled hero. Wheel, touch and keys scroll as ever. */
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar {
+  display: none;
 }
 
 /* Smooth in-page anchor scrolling is enabled only after load (see
@@ -156,53 +163,78 @@ html:has(dialog[open]) {
 /*   (none)   no intro: reduced motion, repeat visit in session, deep link,   */
 /*            or JavaScript unavailable — page is immediately static.         */
 /*   pending  intro will play: cover + hero start states are painted first.   */
-/*   running  GSAP owns the timeline (CSS failsafes no longer apply).         */
+/*            If scripts have not taken over by --intro-deadline, CSS plays   */
+/*            the same choreography itself (slow devices are never held).     */
+/*   running  GSAP owns the timeline (the CSS choreography no longer applies).*/
 /*   done     cover removed, all inline motion state cleared.                 */
 /* ------------------------------------------------------------------------- */
+:root {
+  --intro-deadline: 2.2s;
+  /* ≈ EASE_SETTLE in src/lib/gsap.ts */
+  --ease-settle: cubic-bezier(0.18, 0.82, 0.28, 1);
+}
+
 html[data-intro="pending"],
 html[data-intro="running"] {
   overflow: hidden;
 }
 
-html[data-intro="pending"] [data-intro-el="mast-word"] {
-  transform: translateY(34%);
-}
-
+/* Start states, then the CSS choreography: each element settles roughly when the
+   lifting cover's edge uncovers it (photograph, masthead, descriptor, header). */
 html[data-intro="pending"] [data-intro-el="hero-photo"] {
-  transform: translateY(16vh);
+  transform: translateY(12vh);
+  animation: intro-settle 1.45s var(--ease-settle) calc(var(--intro-deadline) + 0.5s) forwards;
 }
 
-html[data-intro="pending"] [data-intro-el="fade"],
+html[data-intro="pending"] [data-intro-el="mast-word"] {
+  transform: translateY(30%);
+  animation: intro-settle 1.3s var(--ease-settle) calc(var(--intro-deadline) + 0.62s) forwards;
+}
+
+html[data-intro="pending"] [data-intro-el="mast-word"] + [data-intro-el="mast-word"] {
+  animation-delay: calc(var(--intro-deadline) + 0.69s);
+}
+
+html[data-intro="pending"] [data-intro-el="fade"] {
+  opacity: 0;
+  transform: translateY(12px);
+  animation: intro-settle 0.8s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--intro-deadline) + 0.9s) forwards;
+}
+
 html[data-intro="pending"] [data-intro-el="header"] {
   opacity: 0;
+  transform: translateY(-10px);
+  animation: intro-settle 0.75s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--intro-deadline) + 1.05s) forwards;
 }
 
-/* Failsafe: if scripts never take over, settle everything after ~4.3s. */
-html[data-intro="pending"] [data-intro-el] {
-  animation: intro-failsafe 0.8s var(--ease-out) 4.3s forwards;
-}
-
-@keyframes intro-failsafe {
+@keyframes intro-settle {
   to {
     transform: none;
     opacity: 1;
   }
 }
 
-/* ------------------------------------------------------------------------- */
-/* Custom cursor: the native arrow is hidden only after the overlay is live   */
-/* and has a real pointer position on a fine, hovering pointer.               */
-/* ------------------------------------------------------------------------- */
-html[data-cursor="custom"],
-html[data-cursor="custom"] * {
-  cursor: none !important;
-}
-
-html[data-cursor="custom"] :is(input, textarea, select, [contenteditable="true"]),
-html[data-cursor="custom"]:has(dialog[open]) * {
-  cursor: revert !important;
-}
-
 main:focus {
   outline: none;
+}
+
+/*
+ * Stepping through a house's opening (2026-12-13): from the Architecture chapter into the house's
+ * story, and back, the opening carries across (each named threshold-<slug> on both pages) while
+ * the rest of the page cross-fades. Chromium only for now; elsewhere, an ordinary navigation.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-group(*) {
+    animation-duration: 0.75s;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.45s;
+  }
 }

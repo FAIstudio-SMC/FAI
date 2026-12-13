@@ -1,0 +1,489 @@
+/*
+ * Object & Grain — the furniture collection.
+ *
+ * Page layout (the default: reduced motion, no script, short screens): an
+ * editorial sequence on the 12-column grid. The title, then each piece in its
+ * form with its label and its two details, then the invitation.
+ *
+ * Exhibit ([data-mode="exhibit"]): a stage pinned while a track of
+ * --og-units × --og-unit passes. The same elements are absolutely placed on
+ * the stage and arranged scene by scene from script (object-grain-exhibit.ts);
+ * only the opening and closing text and the index rail are placed here.
+ */
+.og {
+  position: relative;
+  color: var(--c-ink);
+  background: var(--c-stone);
+  /* Scroll per unit of the exhibition's timeline (one change of scene). */
+  --og-unit: 32svh;
+  --og-label-w: min(21rem, 25vw);
+  --og-top: clamp(24px, 5svh, 52px);
+}
+
+.track {
+  position: relative;
+}
+
+.marker {
+  display: none;
+}
+
+/* --- Page layout ---------------------------------------------------------------- */
+.stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--col-gap);
+  row-gap: clamp(88px, 10vw, 176px);
+  padding: var(--section-space) var(--gutter);
+}
+
+.chapter {
+  grid-column: 1 / -1;
+}
+
+.cover {
+  grid-column: 1 / span 9;
+  display: grid;
+  gap: clamp(28px, 3.4vw, 56px);
+}
+
+.title {
+  margin: 0;
+}
+
+.title > span {
+  display: block;
+  white-space: nowrap;
+}
+
+/* The second line steps in, as the ampersand joins the two halves of the name. */
+.amp {
+  padding-left: 0.62em;
+}
+
+.intro {
+  max-width: 25em;
+  margin: 0;
+  color: var(--c-ink);
+}
+
+.piece {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  row-gap: clamp(32px, 4vw, 64px);
+  align-items: start;
+}
+
+.frame {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+}
+
+/* Page layout: the frame shows the piece's own region of the photograph. */
+.photo {
+  position: absolute;
+  left: calc(-100% * var(--rx) / var(--rw));
+  top: calc(-100% * var(--ry) / var(--rh));
+  width: calc(100% / var(--rw));
+  max-width: none;
+  height: auto;
+}
+
+.marks {
+  display: none;
+}
+
+.label {
+  display: grid;
+  align-content: start;
+  gap: 0.85rem;
+}
+
+.number {
+  color: var(--c-bronze-ink);
+}
+
+.name {
+  margin: 0;
+}
+
+.material {
+  margin: 0;
+  color: var(--c-bronze-ink);
+}
+
+.part {
+  white-space: nowrap;
+}
+
+.plate {
+  display: grid;
+  gap: 0.9rem;
+  margin: 0;
+}
+
+.window {
+  overflow: hidden;
+}
+
+.detail {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.caption {
+  color: var(--c-bronze-ink);
+}
+
+/* Each piece in its form. */
+.piece[data-form] .frame {
+  aspect-ratio: var(--ar);
+}
+
+.piece[data-form="circle"] .frame {
+  grid-column: 1 / span 6;
+  grid-row: 1 / span 2;
+  border-radius: 50%;
+}
+
+.piece[data-form="circle"] .label {
+  grid-column: 8 / span 5;
+  grid-row: 1;
+}
+
+.piece[data-form="circle"] .plate[data-detail="0"] {
+  grid-column: 8 / span 2;
+  grid-row: 2;
+  align-self: end;
+}
+
+.piece[data-form="circle"] .plate[data-detail="1"] {
+  grid-column: 10 / span 3;
+  grid-row: 2;
+  align-self: end;
+}
+
+.piece[data-form="sweep"] .frame {
+  grid-column: 6 / span 7;
+  grid-row: 1 / span 2;
+  border-radius: 46% 0 0 0 / 54% 0 0 0;
+}
+
+.piece[data-form="sweep"] .label {
+  grid-column: 1 / span 4;
+  grid-row: 1;
+}
+
+.piece[data-form="sweep"] .plate[data-detail="0"] {
+  grid-column: 1 / span 3;
+  grid-row: 2;
+  align-self: end;
+}
+
+.piece[data-form="sweep"] .plate[data-detail="1"] {
+  grid-column: 4 / span 2;
+  grid-row: 2;
+  align-self: end;
+}
+
+.piece[data-form="band"] .label {
+  grid-column: 1 / span 6;
+  grid-row: 1;
+}
+
+.piece[data-form="band"] .frame {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+.piece[data-form="band"] .plate[data-detail="0"] {
+  grid-column: 3 / span 2;
+  grid-row: 3;
+}
+
+.piece[data-form="band"] .plate[data-detail="1"] {
+  grid-column: 6 / span 4;
+  grid-row: 3;
+  margin-top: clamp(40px, 6vw, 96px);
+}
+
+.exit {
+  grid-column: 1 / span 7;
+  display: grid;
+  justify-items: start;
+  gap: clamp(20px, 2.4vw, 36px);
+}
+
+.closing {
+  margin: 0;
+}
+
+.cta {
+  margin-top: 0.4rem;
+}
+
+.note {
+  max-width: 30em;
+  margin: 0;
+  color: var(--c-taupe);
+}
+
+.rail {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .stage {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .cover,
+  .exit {
+    grid-column: 1 / -1;
+  }
+
+  .piece[data-form] .label {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .piece[data-form] .frame {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .piece[data-form="circle"] .frame {
+    grid-column: 1 / span 4;
+  }
+
+  .piece[data-form] .plate[data-detail="0"] {
+    grid-column: 1 / span 2;
+    grid-row: 3;
+    margin-top: 0;
+  }
+
+  .piece[data-form] .plate[data-detail="1"] {
+    grid-column: 3 / span 2;
+    grid-row: 3;
+    margin-top: 0;
+  }
+}
+
+/* --- Exhibit ---------------------------------------------------------------------- */
+.og[data-mode="exhibit"] .track {
+  height: calc(100svh + var(--og-units, 14) * var(--og-unit));
+}
+
+.og[data-mode="exhibit"] .marker {
+  display: block;
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.og[data-mode="exhibit"] .stage {
+  position: sticky;
+  top: 0;
+  display: block;
+  height: 100svh;
+  padding: 0;
+  overflow: hidden;
+}
+
+.og[data-mode="exhibit"] .chapter {
+  position: absolute;
+  z-index: 5;
+  top: var(--og-top);
+  left: var(--gutter);
+}
+
+/* The opening and closing text: set on the gutter, centred on the stage's height. */
+.og[data-mode="exhibit"] .cover,
+.og[data-mode="exhibit"] .exit {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  bottom: 0;
+  left: var(--gutter);
+  height: fit-content;
+  margin-block: auto;
+}
+
+.og[data-mode="exhibit"] .cover {
+  width: min(44vw, 44rem);
+  /* The title at its largest (very wide screens) is wider than 44rem. */
+  min-width: max-content;
+}
+
+.og[data-mode="exhibit"] .exit {
+  width: min(34vw, 30rem);
+}
+
+.og[data-mode="exhibit"] .piece {
+  display: block;
+}
+
+.og[data-mode="exhibit"] .frame {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+
+.og[data-mode="exhibit"] .photo {
+  top: 0;
+  left: 0;
+}
+
+.og[data-mode="exhibit"] .marks {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.mark {
+  fill: none;
+  stroke: var(--c-ivory);
+  stroke-width: 1;
+  opacity: 0;
+}
+
+.og[data-mode="exhibit"] .label {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  left: 0;
+  width: var(--og-label-w);
+  visibility: hidden;
+}
+
+.og[data-mode="exhibit"] .plate {
+  position: absolute;
+  z-index: 3;
+  visibility: hidden;
+}
+
+/* Outweighs the page layout's staggering of the details. */
+.og[data-mode="exhibit"] .piece .plate[data-detail] {
+  margin: 0;
+}
+
+.og[data-mode="exhibit"] .window {
+  position: absolute;
+  top: 0;
+  left: 0;
+  /* The detail rises off the photograph as a mounted sample: a hairline edge
+     and a shadow come with the lift. */
+  box-shadow:
+    0 0 0 1px rgb(245 241 233 / calc(var(--og-lift, 0) * 0.9)),
+    0 28px 56px -30px rgb(32 27 23 / calc(var(--og-lift, 0) * 0.55));
+}
+
+.og[data-mode="exhibit"] .detail {
+  height: 100%;
+  object-fit: cover;
+}
+
+.og[data-mode="exhibit"] .caption {
+  position: absolute;
+  top: calc(100% + 0.9rem);
+  left: 0;
+  white-space: nowrap;
+}
+
+.og[data-mode="exhibit"] .plate[data-caption="end"] .caption {
+  right: 0;
+  left: auto;
+}
+
+/* The index rail: the collection in small, the piece on show marked by its empty place. */
+.og[data-mode="exhibit"] .rail {
+  display: block;
+  position: absolute;
+  z-index: 5;
+  left: var(--gutter);
+  bottom: var(--og-top);
+  visibility: hidden;
+}
+
+.railList {
+  display: flex;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.railLink {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  color: var(--c-taupe);
+  text-decoration: none;
+}
+
+.railBox {
+  display: block;
+  width: 42px;
+  height: 54px;
+  outline: 1px solid transparent;
+  outline-offset: 3px;
+  transition: outline-color var(--dur-base) var(--ease-out);
+}
+
+.railLink[aria-current="true"] {
+  color: var(--c-ink);
+}
+
+.railLink[aria-current="true"] .railBox {
+  outline-color: rgb(41 38 34 / 0.32);
+}
+
+.railLink:focus-visible {
+  outline: 1px solid var(--c-ink);
+  outline-offset: 6px;
+}
+
+/* --- Exhibit on portrait screens --------------------------------------------- */
+@media (max-aspect-ratio: 19/20) {
+  .og {
+    --og-unit: 30svh;
+    --og-label-w: calc((100vw - 2 * var(--gutter)) * 0.66);
+  }
+
+  .og[data-mode="exhibit"] .cover,
+  .og[data-mode="exhibit"] .exit {
+    top: calc(var(--og-top) + 4.5rem);
+    bottom: auto;
+    right: var(--gutter);
+    width: auto;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .og[data-mode="exhibit"] .rail {
+    top: var(--og-top);
+    right: var(--gutter);
+    bottom: auto;
+    left: auto;
+  }
+
+  .railList {
+    gap: 10px;
+  }
+
+  .railBox {
+    width: 30px;
+    height: 38px;
+  }
+}

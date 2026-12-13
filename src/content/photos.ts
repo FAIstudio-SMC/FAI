@@ -11,6 +11,9 @@ import int01Detail from "@/assets/photos/int-01-detail.jpg";
 import caneChair from "@/assets/photos/furniture-cane-chair.jpg";
 import armchair from "@/assets/photos/furniture-chair.jpg";
 import sofa from "@/assets/photos/furniture-sofa.jpg";
+import studioArch from "@/assets/photos/studio-arch.jpg";
+import projectCourtyard from "@/assets/photos/project-courtyard.jpg";
+import projectPavilion from "@/assets/photos/project-pavilion.jpg";
 import tones from "@/assets/photos/tones.json";
 
 /*
@@ -96,6 +99,26 @@ export const photos = {
     alt: "Blush velvet three-seat sofa with pale cushions behind a round smoked-glass coffee table with a copper rim.",
     tone: tone("furniture-sofa"),
     focus: "50% 50%",
+  },
+  studioArch: {
+    src: studioArch,
+    alt: "A tall travertine arch in late sun opening onto a living room with a low cream sofa, a lamp and an ochre painting; a slender tree in a bronze urn stands beside it, and leaf shadows fall across the stone and a reflecting pool.",
+    tone: tone("studio-arch"),
+    focus: "50% 50%",
+  },
+  // Architecture placeholders (2026-12-13), until the studio's own projects are supplied: an
+  // owner-supplied image (apparently generated; rights unconfirmed) and a Line House concept render.
+  projectCourtyard: {
+    src: projectCourtyard,
+    alt: "A deep travertine arch in late sun opening onto a glazed living room; a slender tree in a bronze urn stands beside a reflecting pool, and leaf shadows fall across the stone.",
+    tone: tone("project-courtyard"),
+    focus: "38% 55%",
+  },
+  projectPavilion: {
+    src: projectPavilion,
+    alt: "A long single-storey pavilion beneath a thin cantilevered roof, its glass walls open to a stone terrace and a gravel garden of low grasses in the evening light.",
+    tone: tone("project-pavilion"),
+    focus: "60% 50%",
   },
 } satisfies Record<string, Photo>;
 

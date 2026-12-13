@@ -1,0 +1,357 @@
+/*
+ * Studio introduction — one sentence as a descending cascade.
+ *
+ * The composition is a 12-column spread (4 on portrait screens) of nine rows:
+ * the kicker, then each step's phrase and its note. The statement, its shadow
+ * copy and the notes are three subgrids over the same rows, so the shadows sit
+ * exactly under the letters and each note hangs from its phrase.
+ *
+ * --u is the spread's unit: width-led, capped by the height, so the whole
+ * statement always fits one screen (the light needs to see all of it).
+ *
+ * In light mode ([data-mode="light"]) the stage is pinned while a track of
+ * --intro-units × --intro-unit passes, and the wall is painted on the canvas.
+ */
+.intro {
+  position: relative;
+  background: var(--c-ivory);
+  --u: min(1vw, 1.6svh);
+  /* Scroll per unit of the light's timeline (about 1.4 screens in all). */
+  --intro-unit: 40svh;
+  --ambient: var(--c-ivory);
+  --shx: 0;
+  --shy: 0;
+  --sh-o: 0;
+}
+
+.track {
+  position: relative;
+}
+
+.stage {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 100svh;
+}
+
+.intro[data-mode="light"] .track {
+  height: calc(100svh + var(--intro-units, 4) * var(--intro-unit));
+}
+
+.intro[data-mode="light"] .stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.canvas {
+  display: none;
+}
+
+.intro[data-mode="light"] .canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* --- Head: the chapter and, with the light, the hour ------------------------ */
+.head {
+  position: absolute;
+  z-index: 2;
+  top: clamp(24px, 5svh, 52px);
+  left: var(--gutter);
+  right: var(--gutter);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+/* As in the Rotunda: the hour over the part of the day, set right. */
+.clock {
+  display: none;
+  justify-items: end;
+  gap: 0.4rem;
+  color: var(--c-ink);
+  opacity: var(--clock-o, 1);
+}
+
+.intro[data-mode="light"] .clock {
+  display: grid;
+}
+
+.time {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(1.375rem, 0.9rem + 1.1vw, 2rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* On the wall in shade, small text is set in ink (bronze would fall below AA). */
+.intro[data-mode="light"] .chapter,
+.intro[data-mode="light"] .chapter * {
+  color: var(--c-ink);
+}
+
+/* --- The spread ---------------------------------------------------------------- */
+.composition {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: repeat(9, auto);
+  column-gap: var(--col-gap);
+  padding: calc(var(--u) * 9) var(--gutter) calc(var(--u) * 6);
+}
+
+.cascade {
+  grid-column: 1 / -1;
+  grid-row: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-template-rows: subgrid;
+  margin: 0;
+  padding: 0;
+}
+
+.statement {
+  z-index: 1;
+  color: var(--c-ink);
+}
+
+.notes {
+  z-index: 1;
+}
+
+.shadow {
+  display: none;
+  z-index: 0;
+  color: var(--ambient);
+  opacity: var(--sh-o);
+  pointer-events: none;
+  user-select: none;
+}
+
+.intro[data-mode="light"] .shadow {
+  display: grid;
+}
+
+.shadow > span {
+  translate: calc(var(--shx) * 1em) calc(var(--shy) * 1em);
+  filter: blur(0.9px);
+}
+
+/* Display sizes are the spread's own (the type classes give the face and its fitting). */
+.cascade .kicker,
+.cascade .phrase {
+  white-space: nowrap;
+  justify-self: start;
+}
+
+.cascade .kicker {
+  grid-row: 1;
+  grid-column: 1 / -1;
+  font-size: calc(var(--u) * 3);
+}
+
+.phrase,
+.note {
+  grid-column: var(--col) / -1;
+}
+
+.composition [data-step="0"] {
+  --col: 1;
+}
+
+.composition [data-step="1"] {
+  --col: 3;
+}
+
+.composition [data-step="2"] {
+  --col: 5;
+}
+
+.composition [data-step="3"] {
+  --col: 7;
+}
+
+/* Each step smaller than the last: the order of attention, drawn to scale. */
+.cascade .phrase[data-step="0"] {
+  grid-row: 2;
+  margin-top: calc(var(--u) * 2.4);
+  font-size: calc(var(--u) * 13);
+  letter-spacing: -0.022em;
+}
+
+.cascade .phrase[data-step="1"] {
+  grid-row: 4;
+  font-size: calc(var(--u) * 5.4);
+  letter-spacing: -0.014em;
+}
+
+.cascade .phrase[data-step="2"] {
+  grid-row: 6;
+  font-size: calc(var(--u) * 4.1);
+}
+
+.cascade .phrase[data-step="3"] {
+  grid-row: 8;
+  font-size: calc(var(--u) * 3.1);
+}
+
+.cascade .phrase:not([data-step="0"]) {
+  margin-top: calc(var(--u) * 3.4);
+}
+
+/* The note hangs from its phrase, like the margin of a drawing. */
+.note {
+  display: flex;
+  align-items: baseline;
+  gap: 1.1em;
+  margin-top: calc(var(--u) * 1.5 + 4px);
+}
+
+.note[data-step="0"] {
+  grid-row: 3;
+}
+
+.note[data-step="1"] {
+  grid-row: 5;
+}
+
+.note[data-step="2"] {
+  grid-row: 7;
+}
+
+.note[data-step="3"] {
+  grid-row: 9;
+}
+
+.term {
+  min-width: 7.5em;
+  color: var(--c-bronze-ink);
+}
+
+.noteText {
+  margin: 0;
+  color: var(--c-ink);
+}
+
+.intro[data-mode="light"] .term {
+  color: var(--c-ink);
+}
+
+.paragraph {
+  z-index: 2;
+  grid-column: 1 / span 3;
+  grid-row: 6 / 10;
+  align-self: end;
+  max-width: 24em;
+  color: var(--c-ink);
+}
+
+/* Only one of the two paragraphs is ever displayed (the other is display: none). */
+.coda {
+  display: none;
+}
+
+/* --- Narrower landscape screens: a smaller paragraph keeps clear of the steps -- */
+@media (max-width: 1100px) and (min-aspect-ratio: 1/1) {
+  .paragraph {
+    font-size: 0.875rem;
+  }
+}
+
+/* --- Portrait screens: the cascade steps by indents within the measure ------- */
+@media (max-aspect-ratio: 1/1) {
+  .intro {
+    --u: min(1vw, 0.72svh);
+    --intro-unit: 38svh;
+  }
+
+  .composition {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding-top: max(calc(var(--u) * 22), 92px);
+    padding-bottom: calc(var(--u) * 10);
+  }
+
+  .composition [data-step] {
+    --col: 1;
+  }
+
+  .cascade .phrase[data-step="1"],
+  .note[data-step="1"] {
+    margin-left: 6%;
+  }
+
+  .cascade .phrase[data-step="2"],
+  .note[data-step="2"] {
+    margin-left: 13%;
+  }
+
+  .cascade .phrase[data-step="3"],
+  .note[data-step="3"] {
+    margin-left: 20%;
+  }
+
+  .cascade .kicker {
+    font-size: calc(var(--u) * 6.3);
+  }
+
+  .cascade .phrase[data-step="0"] {
+    margin-top: calc(var(--u) * 4);
+    font-size: calc(var(--u) * 16.2);
+  }
+
+  .cascade .phrase[data-step="1"] {
+    font-size: calc(var(--u) * 9.4);
+  }
+
+  .cascade .phrase[data-step="2"] {
+    font-size: calc(var(--u) * 7.2);
+  }
+
+  .cascade .phrase[data-step="3"] {
+    font-size: calc(var(--u) * 5.7);
+  }
+
+  .cascade .phrase:not([data-step="0"]) {
+    margin-top: calc(var(--u) * 6.5);
+  }
+
+  .note {
+    gap: 0.9em;
+    margin-top: calc(var(--u) * 2.6 + 2px);
+  }
+
+  .term {
+    min-width: 0;
+  }
+
+  .paragraph {
+    display: none;
+  }
+
+  .coda {
+    display: block;
+    padding: 0 var(--gutter) max(calc(var(--u) * 16), 64px);
+  }
+
+  .codaText {
+    max-width: 30em;
+    color: var(--c-ink);
+  }
+}
+
+/* Phones: each note's term stands over its line, so no note breaks mid-phrase. */
+@media (max-width: 600px) {
+  .note {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.2rem;
+  }
+}

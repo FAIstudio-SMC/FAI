@@ -1,0 +1,675 @@
+/*
+ * Right there with you, for the whole design: a drawing sheet beneath Line House, uncovered by
+ * it (the curtain), on which two phrases dissolve into a plan that is built, furnished, then
+ * rendered. Without motion (reduced motion, no script): the phrases and the finished plan.
+ */
+
+.section {
+  /* The sheet: the homepage's own ground (Line House, the studio, the hero); the lift reads by
+     the shadow of Line House's edge. */
+  --wd-sheet: #f9f5ef;
+  --edge: clamp(20px, 3vw, 48px);
+  /* The sheet's frame (see .frame): its inset from the screen, and from its border to the rulers. */
+  --fr-inset: clamp(3px, 0.28vw, 6px);
+  --fr-band: 12px;
+  /* Inside the rulers, with a margin: where the sheet's content may begin. */
+  --fr-inner: calc(var(--fr-inset) + var(--fr-band) + 20px);
+  --fs-phrase: clamp(1.6rem, 0.85rem + 2.55vw, 3.6rem);
+  /* The frame's line. */
+  --wd-line: color-mix(in srgb, var(--c-ink) 22%, transparent);
+  /* The pinned plan's width, and the height of its centre on the screen. It is placed by
+     arithmetic, never by a CSS translate: the score owns its transform (GSAP would fold a
+     translate into its own values and could lose the centring). */
+  --plan-w: min(84vw, calc(84svh * 624 / 610));
+  --plan-y: 50%;
+  position: relative;
+  z-index: 0; /* beneath Line House while it lifts away */
+  color: var(--c-ink);
+  background: var(--wd-sheet);
+}
+
+.track {
+  position: relative;
+}
+
+.stage {
+  position: relative;
+}
+
+.sheet {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: clamp(2rem, 6svh, 4rem);
+  padding: clamp(5rem, 14svh, 9rem) var(--gutter) clamp(4rem, 10svh, 7rem);
+  background-color: var(--wd-sheet);
+}
+
+/* The shadow of Line House's lifting edge (only while it lifts: see the curtain). */
+.shade {
+  display: none;
+}
+
+.section[data-motion] .shade {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: block;
+  height: clamp(36px, 7svh, 80px);
+  background: linear-gradient(rgb(32 27 23 / 0.09), rgb(32 27 23 / 0));
+  pointer-events: none;
+}
+
+/*
+ * The sheet's frame, as on a drawing sheet: a hairline border just inside the screen, and within
+ * it a ruler of faint ticks along each side, with a cross at each corner where the rulers meet.
+ */
+.frame {
+  --fr-tick: 6px;
+  --fr-step: 7px;
+  --fr-clear: 14px; /* between a cross and its rulers */
+  --fr-tick-c: color-mix(in srgb, var(--c-ink) 13%, transparent);
+  position: absolute;
+  inset: var(--fr-inset);
+  border: 1px solid var(--wd-line);
+  pointer-events: none;
+}
+
+.rule {
+  position: absolute;
+}
+
+.rule:is([data-side="top"], [data-side="bottom"]) {
+  right: calc(var(--fr-band) + var(--fr-clear));
+  left: calc(var(--fr-band) + var(--fr-clear));
+  height: var(--fr-tick);
+  background: repeating-linear-gradient(90deg, var(--fr-tick-c) 0 1px, transparent 1px var(--fr-step));
+}
+
+.rule:is([data-side="left"], [data-side="right"]) {
+  top: calc(var(--fr-band) + var(--fr-clear));
+  bottom: calc(var(--fr-band) + var(--fr-clear));
+  width: var(--fr-tick);
+  background: repeating-linear-gradient(180deg, var(--fr-tick-c) 0 1px, transparent 1px var(--fr-step));
+}
+
+.rule[data-side="top"] {
+  top: calc(var(--fr-band) - var(--fr-tick) / 2);
+}
+
+.rule[data-side="bottom"] {
+  bottom: calc(var(--fr-band) - var(--fr-tick) / 2);
+}
+
+.rule[data-side="left"] {
+  left: calc(var(--fr-band) - var(--fr-tick) / 2);
+}
+
+.rule[data-side="right"] {
+  right: calc(var(--fr-band) - var(--fr-tick) / 2);
+}
+
+.cross {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+}
+
+.cross::before,
+.cross::after {
+  position: absolute;
+  background: color-mix(in srgb, var(--c-ink) 62%, transparent);
+  content: "";
+}
+
+.cross::before {
+  top: 4px;
+  left: 0;
+  width: 9px;
+  height: 1px;
+}
+
+.cross::after {
+  top: 0;
+  left: 4px;
+  width: 1px;
+  height: 9px;
+}
+
+.cross[data-corner="tl"] {
+  top: calc(var(--fr-band) - 4px);
+  left: calc(var(--fr-band) - 4px);
+}
+
+.cross[data-corner="tr"] {
+  top: calc(var(--fr-band) - 4px);
+  right: calc(var(--fr-band) - 5px);
+}
+
+.cross[data-corner="br"] {
+  right: calc(var(--fr-band) - 5px);
+  bottom: calc(var(--fr-band) - 5px);
+}
+
+.cross[data-corner="bl"] {
+  bottom: calc(var(--fr-band) - 5px);
+  left: calc(var(--fr-band) - 4px);
+}
+
+/* The phrases: a drawing sheet's title lettering, in GT America Medium (Ivar is supplied in
+   Light only, and the owner asked for weight here). */
+.phrases {
+  display: grid;
+  justify-items: center;
+  gap: 0.35em;
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--fs-phrase);
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.012em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--c-ink);
+}
+
+.phrase {
+  display: block;
+}
+
+.plan {
+  position: relative;
+  width: min(100%, 56rem);
+  margin: 0;
+}
+
+/*
+ * The spread (the sixth scroll): the studio's promise set beside the plan as on an editorial page,
+ * in the manner of the homepage's other editorial moments: a headline in Ivar's light capitals,
+ * three lines staggered; its note, the studio's promise in three phrases; the text in the studio
+ * statement's own setting; and the way on, framed by the drawing board brought back in small.
+ */
+.spread {
+  width: min(100%, 31rem);
+  color: var(--c-ink);
+}
+
+.spreadTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(34px, 4vw, 72px);
+  font-weight: 300;
+  font-synthesis: none;
+  font-kerning: normal;
+  line-height: 0.92;
+  word-spacing: 0.085em;
+  text-transform: uppercase;
+}
+
+/* Each line in its own mask, risen into by the score (clipped above and below only, so its
+   letters can stand wide as they arrive); the second set in. */
+.spreadLine {
+  display: block;
+  overflow-x: visible;
+  overflow-y: clip;
+  padding-block: 0.09em;
+  margin-block: -0.06em;
+}
+
+.spreadLine:nth-child(2) {
+  padding-inline-start: 1.25em;
+}
+
+/* --track: the extra spacing (em) the score closes up as the line rises. */
+.spreadLine > span {
+  display: block;
+  letter-spacing: calc(var(--track, 0) * 1em - 0.014em);
+}
+
+/* The note: "One studio · One team · Start to finish", a size up from the site's labels so it is
+   read, its phrases kept whole (a narrow screen breaks only between them). */
+.spread .spreadNote {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 0.45em;
+  margin: clamp(22px, 3.4svh, 38px) 0 0;
+  font-size: clamp(12.5px, 0.4vw + 8px, 14.5px);
+  letter-spacing: 0.17em;
+  color: var(--c-bronze-ink);
+}
+
+.spreadNote > span {
+  white-space: nowrap;
+}
+
+.noteDot {
+  margin-inline: 0.75em;
+  color: var(--c-bronze);
+}
+
+/* On a phone the note keeps to one line (a size down, set a little closer), never breaking at a dot. */
+@media (max-width: 520px) {
+  .spread .spreadNote {
+    font-size: min(12px, 3.05vw);
+    letter-spacing: 0.15em;
+  }
+
+  .noteDot {
+    margin-inline: 0.6em;
+  }
+}
+
+.spreadText {
+  max-width: 43ch;
+  margin: clamp(14px, 2.2svh, 22px) 0 0;
+  font-size: 13.97px; /* the studio statement's setting */
+  color: var(--c-ink);
+}
+
+/* The way on: "Begin a project", framed as a small drawing sheet (the board's hairline border and
+   its corner crosses), a size up from the site's links. On hover or focus the sheet fills with the
+   brand gold (#c19a5b) from its foot, the words stay in ink (legible on the gold) and the arrow lifts. */
+.cta {
+  --cta-line: color-mix(in srgb, var(--c-ink) 34%, transparent);
+  --cta-cross: color-mix(in srgb, var(--c-ink) 62%, transparent);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 1.1em;
+  align-self: start;
+  justify-self: start;
+  margin-top: clamp(24px, 3.8svh, 40px);
+  padding: 1.2em 1.75em 1.15em;
+  font-family: var(--font-sans);
+  font-size: clamp(12.5px, 0.4vw + 8px, 14.5px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--c-ink);
+  text-decoration: none;
+  transition: color 0.45s var(--ease-out);
+}
+
+.cta::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--c-champagne); /* #c19a5b, the brand gold */
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 0.55s var(--ease-out);
+}
+
+.ctaFrame {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ctaSide {
+  position: absolute;
+  background: var(--cta-line);
+}
+
+.ctaSide:is([data-cta-side="top"], [data-cta-side="bottom"]) {
+  left: 0;
+  right: 0;
+  height: 1px;
+}
+
+.ctaSide:is([data-cta-side="left"], [data-cta-side="right"]) {
+  top: 0;
+  bottom: 0;
+  width: 1px;
+}
+
+.ctaSide[data-cta-side="top"] {
+  top: 0;
+}
+
+.ctaSide[data-cta-side="bottom"] {
+  bottom: 0;
+}
+
+.ctaSide[data-cta-side="left"] {
+  left: 0;
+}
+
+.ctaSide[data-cta-side="right"] {
+  right: 0;
+}
+
+/* The board's crosses, one on each corner. */
+.ctaCross {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+}
+
+.ctaCross::before,
+.ctaCross::after {
+  content: "";
+  position: absolute;
+  background: var(--cta-cross);
+  transition: background-color 0.45s ease;
+}
+
+.ctaCross::before {
+  top: 4px;
+  left: 0;
+  width: 9px;
+  height: 1px;
+}
+
+.ctaCross::after {
+  top: 0;
+  left: 4px;
+  width: 1px;
+  height: 9px;
+}
+
+.ctaCross[data-cta-corner="tl"] {
+  top: -4px;
+  left: -4px;
+}
+
+.ctaCross[data-cta-corner="tr"] {
+  top: -4px;
+  right: -4px;
+}
+
+.ctaCross[data-cta-corner="br"] {
+  right: -4px;
+  bottom: -4px;
+}
+
+.ctaCross[data-cta-corner="bl"] {
+  bottom: -4px;
+  left: -4px;
+}
+
+.ctaArrow {
+  flex: none;
+  width: 0.95em;
+  height: 0.95em;
+  fill: none;
+  stroke: var(--c-bronze);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  transition:
+    transform 0.45s var(--ease-out),
+    stroke 0.45s ease;
+}
+
+@media (hover: hover) {
+  .cta:hover::before {
+    clip-path: inset(0);
+  }
+
+  .cta:hover .ctaArrow {
+    transform: translate(2px, -2px);
+    stroke: var(--c-ink);
+  }
+
+  .cta:hover .ctaCross::before,
+  .cta:hover .ctaCross::after {
+    background: var(--c-bronze);
+  }
+}
+
+.cta:focus-visible::before {
+  clip-path: inset(0);
+}
+
+.cta:focus-visible .ctaArrow {
+  transform: translate(2px, -2px);
+  stroke: var(--c-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cta,
+  .cta::before,
+  .ctaArrow,
+  .ctaCross::before,
+  .ctaCross::after {
+    transition: none;
+  }
+}
+
+.captions {
+  display: grid;
+  gap: 1.25rem;
+  width: min(100%, 56rem);
+}
+
+.caption {
+  display: grid;
+  gap: 0.4rem;
+  max-width: 24rem;
+  margin: 0;
+}
+
+.captionLabel {
+  color: var(--c-bronze-ink);
+}
+
+.captionText {
+  color: var(--c-ink);
+}
+
+/* Pinned and scored -------------------------------------------------------- */
+.section[data-motion] {
+  padding-bottom: clamp(64px, 12svh, 144px);
+}
+
+.section[data-motion] .track {
+  /* 5.6 screens of score once pinned (rests 0–4, then the framed way on at 5.6), plus the stage. */
+  height: 660svh;
+}
+
+.section[data-motion] .stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.section[data-motion] .sheet {
+  position: absolute;
+  inset: 0;
+  display: block;
+  padding: 0;
+}
+
+.section[data-motion] .phrases {
+  position: absolute;
+  inset: 0;
+  place-items: center;
+  gap: 0;
+}
+
+.section[data-motion] .phrase {
+  grid-area: 1 / 1;
+}
+
+.section[data-motion] .plan {
+  position: absolute;
+  top: calc(var(--plan-y) - var(--plan-w) * 610 / 624 / 2);
+  left: calc(50% - var(--plan-w) / 2);
+  width: var(--plan-w);
+}
+
+.section[data-motion] .captions {
+  position: absolute;
+  bottom: max(calc(var(--edge) + 0.5rem), var(--fr-inner));
+  left: max(var(--gutter), var(--fr-inner));
+  /* Short of the balcony (from about a third of the way across the plan), which reaches the
+     caption's height where the plan is near the screen's edge (a short, narrow window). */
+  width: min(22rem, max(16rem, calc(50% - var(--plan-w) * 0.16 - max(var(--gutter), var(--fr-inner)) - 16px)));
+  gap: 0;
+}
+
+.section[data-motion] .caption {
+  grid-area: 1 / 1;
+  align-self: end;
+}
+
+/* The spread, pinned: a column as wide as its widest line, centred in the height (the script
+   sets it beside the plan, the two centred on the page as one group); below the plan on a narrow
+   or upright screen (as TEXT_BELOW in the script). */
+.section[data-motion] .spread {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 52%;
+  display: grid;
+  align-content: center;
+  width: max-content;
+  max-width: min(31rem, 44vw);
+}
+
+/* The headline's width is the column's, not its own: its tracking, closing up as it arrives,
+   would otherwise move the column. */
+.section[data-motion] .spreadTitle {
+  contain: inline-size;
+}
+
+@media (max-width: 899px), (max-aspect-ratio: 11/10) {
+  .section[data-motion] .spread {
+    top: auto;
+    right: var(--gutter);
+    bottom: max(var(--fr-inner), calc(var(--edge) + 0.5rem));
+    left: var(--gutter);
+    width: auto;
+    max-width: 34rem;
+  }
+
+  .spreadTitle {
+    font-size: clamp(30px, 7.4vw, 46px);
+  }
+}
+
+/* The drawing ---------------------------------------------------------------- */
+.drawing {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.drawing :is(rect, path, circle, ellipse) {
+  vector-effect: non-scaling-stroke;
+}
+
+/* Walls: an outline (whose inner half the fill covers), then the fill. Animated on the groups. */
+.wallLine {
+  fill: none;
+  stroke: var(--c-ink);
+  stroke-width: 1.4;
+}
+
+.wallFill {
+  fill: var(--c-ink);
+  stroke: none;
+}
+
+.openings {
+  fill: none;
+  stroke: var(--c-ink);
+  stroke-width: 0.8;
+}
+
+.window rect:first-child {
+  stroke-width: 0.7;
+}
+
+.leaf {
+  stroke: var(--c-ink);
+  stroke-width: 1;
+}
+
+/* Drawn by their dash offset (pathLength 1: 1 → 0). Scaled strokes (a dash pattern measured in
+   path length does not survive non-scaling-stroke), a hairline at any scale (--k: px per unit). */
+.drawing .swing {
+  vector-effect: none;
+  stroke: var(--c-taupe);
+  stroke-width: calc(0.75 / var(--k, 1));
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 0;
+}
+
+.slider rect {
+  fill: var(--wd-sheet);
+  stroke-width: 0.7;
+}
+
+.leafs {
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+
+.rail {
+  stroke-width: 0.7;
+}
+
+.furniture {
+  fill: none;
+  stroke: var(--c-taupe);
+  stroke-width: 0.85;
+  stroke-linejoin: round;
+}
+
+.dashed {
+  stroke-dasharray: 3 2.5;
+}
+
+.plant {
+  stroke: var(--c-bronze);
+  stroke-width: 0.7;
+}
+
+/* Room names: a steady size on screen (--k: px per unit), but never larger, in the plan's own
+   units, than the smallest rooms can hold. */
+.render {
+  pointer-events: none;
+}
+
+/* Without motion the render stands finished, and needs no names over it. */
+.section:not([data-motion]) .drawing[data-rendered] .rooms {
+  display: none;
+}
+
+.rooms text {
+  font-family: var(--font-sans);
+  font-size: clamp(7px, calc(9.5px / var(--k, 1)), 10px);
+  letter-spacing: 0.14em;
+  text-anchor: middle;
+  text-transform: uppercase;
+  dominant-baseline: central;
+  fill: var(--c-bronze-ink);
+}
+
+.rooms .roomSmall {
+  font-size: clamp(6px, calc(8px / var(--k, 1)), 8px);
+  letter-spacing: 0.1em;
+}
+
+@media (max-width: 700px) {
+  .rooms {
+    display: none;
+  }
+
+  .section {
+    --plan-y: 44%;
+  }
+}
+
+/* Without motion the captions stand together: a label only where it changes. */
+.section:not([data-motion]) .caption[data-same] .captionLabel {
+  display: none;
+}
