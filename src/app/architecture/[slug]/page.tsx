@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 
 import { CaseStudy } from "@/components/case-study/CaseStudy";
 import { ScrollChoreography } from "@/components/motion/ScrollChoreography";
@@ -8,10 +9,6 @@ import { architectureProjects, projectBySlug } from "@/content/architecture-proj
 
 /* A house's story, reached through its opening in the homepage's Architecture chapter. */
 type Props = { params: Promise<{ slug: string }> };
-
-/* Entered by a document navigation (so the house's opening can carry across), never a client-side one;
-   every house is prerendered from generateStaticParams. */
-export const instant = false;
 
 export function generateStaticParams() {
   return architectureProjects.map((p) => ({ slug: p.slug }));
@@ -29,7 +26,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function ArchitectureCaseStudy({ params }: Props) {
+/* Every house is prerendered from generateStaticParams, so the boundary never shows a fallback; it only
+   keeps the route valid where Cache Components asks for params to be read inside one (local development). */
+export default function ArchitectureCaseStudy({ params }: Props) {
+  return (
+    <Suspense>
+      <House params={params} />
+    </Suspense>
+  );
+}
+
+async function House({ params }: Props) {
   const { slug } = await params;
   const project = projectBySlug(slug);
   if (!project) notFound();
