@@ -214,6 +214,20 @@ html[data-intro="pending"] [data-intro-el="header"] {
   }
 }
 
+/* Back from a house's story: held blank until the wall is back where the visitor left it, then
+   faded in (ThresholdBehaviour; the layout's first script releases it after 2.5s regardless). */
+html[data-return]:not([data-return-shown]) body {
+  opacity: 0;
+}
+html[data-return] body {
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-return] body {
+    transition: none;
+  }
+}
+
 main:focus {
   outline: none;
 }

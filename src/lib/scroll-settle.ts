@@ -11,7 +11,19 @@ import { watchSmoothScroll } from "@/lib/smooth-scroll";
  * is unhurried for a chapter and brief for a step back, and gives way the moment the reader
  * scrolls again. With smooth scrolling it steers Lenis (whose glide would otherwise fight it);
  * otherwise the page's own scroll. Development aid: ?settle=0 leaves the scroll where it stops.
+ *
+ * A jump to another part of the page (an in-page link, the menu) is never settled: that scroll is
+ * on its way somewhere, not left between two rests (a native smooth scroll passing through would
+ * otherwise be taken over, and stopped here). Marked by the click that starts it; over at the
+ * reader's next input.
  */
+let travelling = false;
+const onLinkClick = (event: MouseEvent) => {
+  const link = (event.target as Element | null)?.closest?.<HTMLAnchorElement>("a[href]");
+  if (!link) return;
+  const url = new URL(link.href, location.href);
+  if (url.hash.length > 1 && url.pathname === location.pathname && url.search === location.search) travelling = true;
+};
 export interface SettleOptions {
   /** The section's scroll trigger (its direction, on native scrolling). */
   trigger: ScrollTrigger;
@@ -110,7 +122,7 @@ export function settleScroll({ trigger, range, toScore, toScroll, target, stop }
   };
   const scrollTo = (y: number) => (lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : window.scrollTo(0, y));
   const settle = () => {
-    if (tween || pointerDown || off) return;
+    if (tween || pointerDown || off || travelling) return;
     // Where the scroll is heading (Lenis may still be gliding there), and where it is.
     const heading = lenis ? lenis.targetScroll : window.scrollY;
     const y0 = lenis ? lenis.animatedScroll : window.scrollY;
@@ -153,6 +165,7 @@ export function settleScroll({ trigger, range, toScore, toScroll, target, stop }
     later.restart(true);
   };
   const onInput = (event: Event) => {
+    travelling = false;
     if (event.type === "pointerdown") pointerDown = true;
     if (event.type === "wheel" && lenis) return;
     // Any other input (a key, a touch, a click) ends a hold at once.
@@ -165,6 +178,7 @@ export function settleScroll({ trigger, range, toScore, toScroll, target, stop }
   const inputs = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
   inputs.forEach((type) => window.addEventListener(type, onInput, { capture: true, passive: true }));
   window.addEventListener("pointerup", onUp, { passive: true });
+  window.addEventListener("click", onLinkClick, { capture: true });
   ScrollTrigger.addEventListener("scrollEnd", onEnd);
   return () => {
     halt();
@@ -177,6 +191,7 @@ export function settleScroll({ trigger, range, toScore, toScroll, target, stop }
     offScroll?.();
     inputs.forEach((type) => window.removeEventListener(type, onInput, { capture: true }));
     window.removeEventListener("pointerup", onUp);
+    window.removeEventListener("click", onLinkClick, { capture: true });
     ScrollTrigger.removeEventListener("scrollEnd", onEnd);
   };
 }

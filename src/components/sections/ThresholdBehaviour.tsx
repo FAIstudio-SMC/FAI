@@ -2,6 +2,13 @@
 
 import { useEffect } from "react";
 
+import { ScrollTrigger } from "@/lib/gsap";
+import { getSmoothScroll } from "@/lib/smooth-scroll";
+
+/* Where the visitor stood when they stepped through an opening: kept in the homepage's own history
+   entry, so Back (and only Back to that entry) returns them there. */
+type Return = { door: number; top: number; left: number };
+
 /*
  * The Architecture chapter's small behaviours (its markup is complete without them):
  * - on a wide screen, pointing at (or focusing) an opening puts that house's own line in the
@@ -9,7 +16,9 @@ import { useEffect } from "react";
  * - on a phone, the row's whereabouts follows the swipe;
  * - the close's line is drawn as it arrives (at once with reduced motion);
  * - the opening you step through, alone, is named for the view transition into its story (so it
- *   carries across, and the others do not linger over the new page).
+ *   carries across, and the others do not linger over the new page);
+ * - coming Back from a story, the wall is where the visitor left it: the same opening at the same
+ *   height on screen (and, on a phone, the row as it was swiped), with no opening sequence.
  */
 export function ThresholdBehaviour() {
   useEffect(() => {
@@ -22,6 +31,58 @@ export function ThresholdBehaviour() {
     const glyphs = [...root.querySelectorAll<SVGElement>("[data-glyph]")];
     const close = root.querySelector<HTMLElement>("[data-close]");
     const offs: (() => void)[] = [];
+
+    // Back from a story (the layout's first script marked the return and skipped the opening).
+    const html = document.documentElement;
+    if (html.dataset.return) {
+      let saved: Return | null = null;
+      try {
+        saved = JSON.parse(html.dataset.return) as Return;
+      } catch {}
+      const door = saved ? doors[saved.door] : undefined;
+      if (saved && door && typeof saved.top === "number" && typeof saved.left === "number") {
+        const { top, left } = saved;
+        // Put the opening back; again whenever the page above it settles (pins, late images),
+        // until the visitor takes over.
+        const place = () => {
+          row?.scrollTo({ left, behavior: "instant" });
+          const y = Math.max(0, window.scrollY + door.getBoundingClientRect().top - top);
+          const lenis = getSmoothScroll();
+          if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
+          else window.scrollTo({ top: y, behavior: "instant" });
+        };
+        const INPUTS = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
+        let frame = 0;
+        let timer = 0;
+        let done = false;
+        // Stops placing; `finished` (the visitor took over, or the page has long settled) also
+        // clears the mark, which a remount (React's development double-mount) must still find.
+        const stop = (finished: boolean) => {
+          if (done) return;
+          done = true;
+          cancelAnimationFrame(frame);
+          clearTimeout(timer);
+          ScrollTrigger.removeEventListener("refresh", place);
+          window.removeEventListener("load", place);
+          INPUTS.forEach((type) => window.removeEventListener(type, release));
+          if (!finished) return;
+          delete html.dataset.return;
+          html.removeAttribute("data-return-shown");
+        };
+        const release = () => stop(true);
+        place();
+        // Placed (a frame later, with everything mounted): the held page fades in.
+        frame = requestAnimationFrame(() => {
+          place();
+          html.setAttribute("data-return-shown", "");
+        });
+        ScrollTrigger.addEventListener("refresh", place);
+        window.addEventListener("load", place);
+        INPUTS.forEach((type) => window.addEventListener(type, release, { passive: true }));
+        timer = window.setTimeout(release, 4000);
+        offs.push(() => stop(false));
+      } else delete html.dataset.return;
+    }
 
     // The house's own line.
     let shown = -1;
@@ -40,6 +101,11 @@ export function ThresholdBehaviour() {
       const name = () => {
         doors.forEach((d) => d.querySelector<HTMLElement>("[data-cut]")?.style.removeProperty("view-transition-name"));
         if (cut) cut.style.viewTransitionName = `threshold-${cut.dataset.cut}`;
+        try {
+          const faiReturn: Return = { door: i, top: Math.round(door.getBoundingClientRect().top), left: Math.round(row?.scrollLeft ?? 0) };
+          const state: unknown = history.state;
+          history.replaceState({ ...(state && typeof state === "object" ? state : {}), faiReturn }, "");
+        } catch {}
       };
       link.addEventListener("click", name);
       link.addEventListener("pointerenter", on);
