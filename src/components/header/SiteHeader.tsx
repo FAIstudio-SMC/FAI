@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { hero, navItems } from "@/content/site";
@@ -9,10 +9,9 @@ import { cx } from "@/lib/cx";
 import styles from "./SiteHeader.module.css";
 
 /*
- * The dimension string (2026-12-12). The chapters are laid out like a chain of
- * dimensions on a drawing: a faint construction line with a tick at every
- * chapter. As the visitor moves through the house it is inked in, up to where
- * they stand, and the chapter they are in is named in bronze.
+ * Two voices (2026-12-17). The chapters are named in GT America capitals; pointed at, a name
+ * turns over into Ivar, the studio's own hand. The chapter the visitor is in is named in gold,
+ * underlined.
  * Behaviour lives here; layout/visuals in the module CSS.
  * State that changes on scroll is written to the DOM directly, never React state.
  */
@@ -23,9 +22,6 @@ const PROBE = 0.35;
 export function SiteHeader() {
   const headerRef = useRef<HTMLElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
-  const inkRef = useRef<HTMLSpanElement>(null);
-  const penRef = useRef<HTMLSpanElement>(null);
-  const phoneInkRef = useRef<HTMLSpanElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
@@ -37,12 +33,9 @@ export function SiteHeader() {
     let lastY = window.scrollY;
     let frame = 0;
 
-    // Where each chapter begins (in scroll positions), and where its bay sits on the string.
+    // Where each chapter begins (in scroll positions).
     const sections = navItems.map((item) => document.querySelector<HTMLElement>(item.href));
     let anchors: number[] = [];
-    let end = 0;
-    let bays: { left: number; width: number }[] = [];
-    let stringWidth = 1;
     let current = -2;
 
     const measure = () => {
@@ -51,32 +44,12 @@ export function SiteHeader() {
       anchors = sections.map((el) =>
         el ? Math.min(max, el.getBoundingClientRect().top + window.scrollY - probe) : Number.POSITIVE_INFINITY,
       );
-      end = max;
-      bays = Array.from(list.children, (li) => {
-        const el = li as HTMLElement;
-        return { left: el.offsetLeft, width: el.offsetWidth };
-      });
-      stringWidth = Math.max(1, list.offsetWidth);
     };
 
-    const ink = (y: number) => {
+    // The chapter the visitor is in: named in gold, underlined (aria-current).
+    const mark = (y: number) => {
       let i = -1;
       for (let k = 0; k < anchors.length; k++) if (y >= anchors[k]) i = k;
-      let bay = 0;
-      if (i >= 0) {
-        const from = anchors[i];
-        const to = Math.max(from, anchors[i + 1] ?? end);
-        bay = to > from ? Math.min(1, Math.max(0, (y - from) / (to - from))) : 1;
-      }
-      // Desktop: ink up to the visitor's place within the chapter's bay.
-      const b = bays[i];
-      const head = b ? b.left + bay * b.width : 0;
-      if (inkRef.current) inkRef.current.style.transform = `scaleX(${head / stringWidth})`;
-      if (penRef.current) penRef.current.style.transform = `translateX(${head}px)`;
-      // Phone: five equal bays along the bar's edge.
-      if (phoneInkRef.current) phoneInkRef.current.style.transform = `scaleX(${i < 0 ? 0 : (i + bay) / navItems.length})`;
-      header.dataset.inked = String(i >= 0);
-
       if (i !== current) {
         current = i;
         const href = i >= 0 ? navItems[i].href : null;
@@ -107,14 +80,14 @@ export function SiteHeader() {
         if (r.top <= probe && r.bottom >= probe) dark = true;
       });
       header.dataset.tone = dark ? "dark" : "light";
-      ink(y);
+      mark(y);
     };
 
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
 
-    // Pinned chapters, late fonts and the intro all change the page's length or the labels' widths.
+    // Pinned chapters, late fonts and the intro all change the page's length.
     const remeasure = () => {
       measure();
       onScroll();
@@ -175,25 +148,22 @@ export function SiteHeader() {
           </a>
 
           <nav className={styles.nav} aria-label="Primary">
-            <ul ref={listRef} className={styles.string}>
-              {navItems.map((item, i) => (
-                <li key={item.href} style={{ "--i": i } as CSSProperties}>
+            <ul ref={listRef} className={styles.list}>
+              {navItems.map((item) => (
+                <li key={item.href}>
                   <a href={item.href} className={cx(styles.navLink, "type-nav")} data-chapter-link>
-                    {item.label}
+                    {/* The name in both voices, one over the other; the Ivar one is for the eye only. */}
+                    <span className={styles.voices}>
+                      <span className={styles.sans}>{item.label}</span>
+                      <span className={styles.serif} aria-hidden="true">
+                        {item.label}
+                      </span>
+                    </span>
                   </a>
                 </li>
               ))}
             </ul>
-            {/* The construction line, the inked part and the pen; drawing only. */}
-            <span className={styles.line} aria-hidden="true">
-              <span ref={inkRef} className={styles.ink} />
-            </span>
-            <span ref={penRef} className={styles.pen} aria-hidden="true" />
           </nav>
-
-          <span className={styles.phoneString} aria-hidden="true">
-            <span ref={phoneInkRef} className={styles.ink} />
-          </span>
 
           <button
             ref={buttonRef}
@@ -228,10 +198,9 @@ export function SiteHeader() {
           </div>
           <nav aria-label="Menu">
             <ul className={styles.menuList}>
-              {navItems.map((item, i) => (
+              {navItems.map((item) => (
                 <li key={item.href}>
                   <a href={item.href} className={styles.menuLink} data-chapter-link onClick={(e) => onMenuLink(e, item.href)}>
-                    <span className={cx(styles.menuIndex, "type-label")}>{String(i + 1).padStart(2, "0")}</span>
                     <span className="type-display-m">{item.label}</span>
                   </a>
                 </li>

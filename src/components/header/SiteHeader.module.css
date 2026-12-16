@@ -1,14 +1,9 @@
-/* The dimension-string header (2026-12-12).
-   A slim bar. The chapters sit on a faint construction line, one bay each with a
-   tick at every joint, like a chain of dimensions on a drawing. As the visitor
-   moves through the house the line is inked up to where they stand, and the
-   chapter they are in is named in bronze. Hover draws a bay in bronze. */
+/* The header (two voices, 2026-12-17). A slim bar. The chapters are named in GT America
+   capitals; pointed at, a name turns over into Ivar. The chapter the visitor is in is named in
+   gold and underlined. */
 
 .header {
-  --string-y: 7px; /* the line, measured up from the foot of the links */
-  --tick: 7px;
   --bay-pad: clamp(10px, 1.15vw, 20px);
-  --faint: color-mix(in srgb, currentColor 28%, transparent);
 
   position: fixed;
   inset: 0 0 auto;
@@ -71,178 +66,88 @@
   transform: translateY(-101%);
 }
 
-/* --- The string ------------------------------------------------------- */
+/* --- The two voices ---------------------------------------------------- */
 .nav {
   position: relative;
 }
 
-.string {
+.list {
   display: flex;
-}
-
-.string > li {
-  position: relative;
-}
-
-/* A tick at every joint: each bay's left, and the last bay's right. */
-.string > li::before,
-.string > li:last-child::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: calc(var(--string-y) - (var(--tick) - 1px) / 2);
-  width: 1px;
-  height: var(--tick);
-  background: var(--faint);
-  transform-origin: 50% 0;
-  transition:
-    transform 0.45s var(--ease-out),
-    background-color 0.3s ease;
-}
-
-.string > li:last-child::after {
-  left: auto;
-  right: 0;
 }
 
 .navLink {
   position: relative;
   display: block;
-  padding: 12px var(--bay-pad) calc(var(--string-y) + 9px);
-  transition: color 0.3s ease;
+  padding: 14px var(--bay-pad);
+  transition: color 0.35s ease;
 }
 
-/* Hover and focus: the bay is drawn in bronze, and its ticks reach down like extension lines. */
+/* Both voices in one cell (as wide as the wider), the Ivar one waiting below. */
+.voices {
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  overflow: hidden;
+  padding-block: 0.32em 0.12em;
+  margin-block: -0.32em -0.12em;
+}
+
+.sans,
+.serif {
+  grid-area: 1 / 1;
+  transition:
+    transform 0.75s var(--ease-out),
+    opacity 0.5s ease;
+}
+
+.serif {
+  font-family: var(--font-display);
+  font-size: 1.62em;
+  font-weight: 300;
+  line-height: 0.92;
+  letter-spacing: 0;
+  text-transform: none;
+  font-feature-settings: normal;
+  transform: translateY(110%);
+  opacity: 0;
+}
+
+/* Pointed at or focused: the name turns over into Ivar. */
+.navLink:is(:hover, :focus-visible) .sans {
+  transform: translateY(-120%);
+  opacity: 0;
+}
+
+.navLink:is(:hover, :focus-visible) .serif {
+  transform: none;
+  opacity: 1;
+}
+
+/* The chapter the visitor is in: in gold, underlined; the line draws in from the left as the
+   chapter begins and out to the right as it ends. */
+.navLink[aria-current] {
+  color: var(--c-champagne);
+}
+
 .navLink::after {
   content: "";
   position: absolute;
-  z-index: 1;
-  left: 0;
-  right: 0;
-  bottom: var(--string-y);
+  left: var(--bay-pad);
+  right: var(--bay-pad);
+  bottom: 8px;
   height: 1px;
-  background: var(--c-bronze);
-  clip-path: inset(0 100% 0 0);
-  transition: clip-path var(--dur-base) var(--ease-out);
-}
-
-.navLink:hover::after,
-.navLink:focus-visible::after {
-  clip-path: inset(0);
-}
-
-.string > li:has(> .navLink:hover)::before,
-.string > li:has(> .navLink:focus-visible)::before,
-.string > li:has(> .navLink:hover) + li::before,
-.string > li:has(> .navLink:focus-visible) + li::before,
-.string > li:last-child:has(> .navLink:hover)::after,
-.string > li:last-child:has(> .navLink:focus-visible)::after {
-  background: var(--c-bronze);
-  transform: scaleY(1.7);
-}
-
-/* The chapter the visitor is in. */
-.navLink[aria-current] {
-  color: var(--c-bronze-ink);
-}
-
-.header[data-tone="dark"] .navLink[aria-current] {
-  color: var(--c-champagne-light);
-}
-
-.header[data-tone="dark"] .navLink::after,
-.header[data-tone="dark"] .string > li:has(> .navLink:hover)::before,
-.header[data-tone="dark"] .string > li:has(> .navLink:hover) + li::before,
-.header[data-tone="dark"] .string > li:last-child:has(> .navLink:hover)::after {
-  background: var(--c-champagne-light);
-}
-
-/* The construction line, inked up to the visitor's place; the pen marks the place. */
-.line {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: var(--string-y);
-  height: 1px;
-  background: var(--faint);
-  transform-origin: left center;
-  pointer-events: none;
-}
-
-.ink {
-  display: block;
   background: currentColor;
   transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.6s var(--ease-out);
+}
+
+.navLink[aria-current]::after {
+  transform: scaleX(1);
   transform-origin: left center;
 }
 
-.line > .ink {
-  position: absolute;
-  inset: 0;
-  opacity: 0.85;
-}
-
-.pen {
-  position: absolute;
-  left: 0;
-  bottom: calc(var(--string-y) - 5px);
-  width: 1px;
-  height: 11px;
-  margin-left: -0.5px;
-  background: currentColor;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.4s ease;
-}
-
-.header[data-inked="true"] .pen {
-  opacity: 0.9;
-}
-
-/* The opening: once the intro settles, the line is drawn and the ticks are set. */
-:global(html[data-intro="pending"]) .line,
-:global(html[data-intro="running"]) .line {
-  transform: scaleX(0);
-}
-
-:global(html[data-intro="done"]) .line {
-  animation: string-draw 1.3s var(--ease-out) 0.1s backwards;
-}
-
-:global(html[data-intro="pending"]) .string > li::before,
-:global(html[data-intro="running"]) .string > li::before,
-:global(html[data-intro="pending"]) .string > li:last-child::after,
-:global(html[data-intro="running"]) .string > li:last-child::after {
-  opacity: 0;
-}
-
-:global(html[data-intro="done"]) .string > li::before,
-:global(html[data-intro="done"]) .string > li:last-child::after {
-  animation: tick-set 0.6s var(--ease-out) calc(0.25s + var(--i) * 0.11s) backwards;
-}
-
-:global(html[data-intro="done"]) .string > li:last-child::after {
-  animation-delay: calc(0.36s + var(--i) * 0.11s);
-}
-
-@keyframes string-draw {
-  from {
-    transform: scaleX(0);
-  }
-}
-
-@keyframes tick-set {
-  from {
-    opacity: 0;
-    transform: scaleY(0);
-  }
-}
-
-/* --- Phone: the menu, and the string along the bar's edge in five equal bays. */
-.phoneString {
-  display: none;
-}
-
+/* --- Phone: the menu. */
 .menuButton {
   display: none;
   align-items: center;
@@ -250,7 +155,7 @@
   padding-inline: 4px;
 }
 
-/* Inline links fit from tablet width upward (5 bays + logo within the gutters). */
+/* Inline links fit from tablet width upward (5 names + logo within the gutters). */
 @media (max-width: 699px) {
   .nav {
     display: none;
@@ -259,60 +164,15 @@
   .menuButton {
     display: inline-flex;
   }
-
-  .phoneString {
-    display: block;
-    position: absolute;
-    left: var(--gutter);
-    right: var(--gutter);
-    bottom: 0;
-    height: var(--tick);
-    background:
-      linear-gradient(var(--faint), var(--faint)) 0 50% / 100% 1px no-repeat,
-      linear-gradient(90deg, var(--faint) 1px, transparent 0) 0 0 / 20% 100% repeat-x;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.45s ease;
-  }
-
-  .phoneString::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 1px;
-    height: 100%;
-    background: var(--faint);
-  }
-
-  .phoneString > .ink {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: calc((var(--tick) - 1px) / 2);
-    height: 1px;
-  }
-
-  .header[data-solid="true"] .phoneString {
-    opacity: 1;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .header,
   .navLink,
   .navLink::after,
-  .string > li::before,
-  .string > li:last-child::after,
-  .pen,
-  .phoneString {
+  .sans,
+  .serif {
     transition: none;
-  }
-
-  :global(html[data-intro]) .line,
-  :global(html[data-intro]) .string > li::before,
-  :global(html[data-intro]) .string > li:last-child::after {
-    animation: none;
   }
 }
 
@@ -371,20 +231,15 @@
 
 .menuList {
   margin-top: 6vh;
-  border-top: 1px solid var(--c-line);
 }
 
+/* The names in Ivar; the chapter the visitor is in, in gold and underlined. */
 .menuLink {
   display: flex;
   align-items: baseline;
-  gap: 1.25rem;
-  padding-block: 0.85rem;
-  border-bottom: 1px solid var(--c-line);
-}
-
-.menuIndex {
-  color: var(--c-bronze-ink);
-  min-width: 1.75rem;
+  padding-block: 0.7rem;
+  color: var(--c-taupe);
+  transition: color 0.3s ease;
 }
 
 .menuFoot {
@@ -399,7 +254,9 @@
   }
 }
 
-/* The chapter the visitor is in. */
 .menuLink[aria-current] {
-  color: var(--c-bronze-ink);
+  color: var(--c-champagne);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
 }
