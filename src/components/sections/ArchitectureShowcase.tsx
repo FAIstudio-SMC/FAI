@@ -117,14 +117,14 @@ export function ArchitectureShowcase() {
 
       <div className={styles.close} data-close>
         <div className={styles.sheetStand}>
-          <div className={styles.sheet} aria-hidden="true">
+          <div className={styles.sheet} aria-hidden="true" data-sheet>
             <svg className={styles.drawing} viewBox="0 0 230 330" fill="none" focusable="false">
               <path className={styles.axis} d="M115 14V326" />
               <path className={styles.springLine} d="M0 118H230" />
               <path className={styles.mark} d="M110 118h10M115 113v10" />
-              <path className={styles.line} pathLength={1} d="M176 262H54V172a61 61 0 0 1 122 0V216" />
-              <path className={styles.toCome} d="M176 218v44" />
-              <g className={styles.pencil} transform="translate(176 216) rotate(-52)">
+              <path className={styles.line} data-line pathLength={1} d="M176 262H54V172a61 61 0 0 1 122 0V216" />
+              <path className={styles.toCome} data-to-come d="M176 218v44" />
+              <g className={styles.pencil} data-pencil transform="translate(176 216) rotate(-52)">
                 <path d="M0 0l6 -2v4z" fill="#3a332c" />
                 <rect x="6" y="-2" width="56" height="4" fill="#c19a5b" />
                 <rect x="62" y="-2" width="7" height="4" fill="#8c7b63" />

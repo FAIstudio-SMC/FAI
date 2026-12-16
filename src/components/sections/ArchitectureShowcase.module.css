@@ -402,29 +402,7 @@
   stroke-dasharray: 2 4;
 }
 
-/* Drawn as the close arrives (the script arms it; without one, it is simply drawn). */
-.close[data-armed] .line {
-  stroke-dashoffset: 1;
-}
-
-.close[data-armed] :is(.pencil, .toCome) {
-  opacity: 0;
-}
-
-.close[data-drawn] .line {
-  stroke-dashoffset: 0;
-  transition: stroke-dashoffset 2.6s cubic-bezier(0.45, 0, 0.2, 1) 0.3s;
-}
-
-.close[data-drawn] .pencil {
-  opacity: 1;
-  transition: opacity 0.6s ease 2.4s;
-}
-
-.close[data-drawn] .toCome {
-  opacity: 1;
-  transition: opacity 0.8s ease 2.8s;
-}
+/* Drawn as it comes into view (ThresholdBehaviour); without the script, or with reduced motion, simply drawn. */
 
 .askKicker {
   margin: 0;

@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-import { ScrollTrigger } from "@/lib/gsap";
+import { FULL_MOTION, gsap, ScrollTrigger } from "@/lib/gsap";
 import { getSmoothScroll } from "@/lib/smooth-scroll";
 
 /* Where the visitor stood when they stepped through an opening: kept in the homepage's own history
@@ -14,7 +14,8 @@ type Return = { door: number; top: number; left: number };
  * - on a wide screen, pointing at (or focusing) an opening puts that house's own line in the
  *   introduction's place;
  * - on a phone, the row's whereabouts follows the swipe;
- * - the close's line is drawn as it arrives (at once with reduced motion);
+ * - the close's line is drawn, the pencil at its tip, each time it comes into view, and taken back
+ *   when the visitor scrolls up past it (drawn and still with reduced motion);
  * - the opening you step through, alone, is named for the view transition into its story (so it
  *   carries across, and the others do not linger over the new page);
  * - coming Back from a story, the wall is where the visitor left it: the same opening at the same
@@ -153,19 +154,43 @@ export function ThresholdBehaviour() {
       });
     }
 
-    // The close: the line drawn as it arrives.
-    if (close && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      close.setAttribute("data-armed", "");
-      const io = new IntersectionObserver(
-        (entries) => {
-          if (!entries.some((e) => e.isIntersecting)) return;
-          io.disconnect();
-          close.setAttribute("data-drawn", "");
-        },
-        { rootMargin: "0px 0px -30% 0px" },
-      );
-      io.observe(close);
-      offs.push(() => io.disconnect());
+    // The close: the line drawn each time it comes into view (in its own time, not the scroll's),
+    // the pencil riding its tip to rest where the markup sets it, the dotted rest of the line after.
+    // Scrolling back up past it takes the drawing back.
+    const sheet = close?.querySelector<HTMLElement>("[data-sheet]");
+    const line = close?.querySelector<SVGPathElement>("[data-line]");
+    const pencil = close?.querySelector<SVGGElement>("[data-pencil]");
+    const toCome = close?.querySelector<SVGPathElement>("[data-to-come]");
+    if (sheet && line && pencil && toCome) {
+      const rest = pencil.getAttribute("transform") ?? "";
+      const mm = gsap.matchMedia();
+      mm.add(FULL_MOTION, () => {
+        const length = line.getTotalLength();
+        const tip = { at: 0 };
+        // One value draws both: the line up to the tip (its dash, on a path length of 1), and the pencil there.
+        const place = () => {
+          line.style.strokeDashoffset = (1 - tip.at).toFixed(4);
+          const p = line.getPointAtLength(length * tip.at);
+          pencil.setAttribute("transform", `translate(${p.x.toFixed(2)} ${p.y.toFixed(2)}) rotate(-52)`);
+        };
+        const draw = gsap
+          .timeline({ paused: true })
+          .fromTo(pencil, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "none" }, 0)
+          .fromTo(tip, { at: 0 }, { at: 1, duration: 2.4, ease: "power2.inOut", onUpdate: place }, 0.1)
+          .fromTo(toCome, { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "none" }, 2.4);
+        place();
+        ScrollTrigger.create({
+          trigger: sheet,
+          start: "top 75%",
+          onEnter: () => draw.timeScale(1).play(),
+          onLeaveBack: () => draw.timeScale(1.6).reverse(),
+        });
+        return () => {
+          pencil.setAttribute("transform", rest);
+          line.style.removeProperty("stroke-dashoffset");
+        };
+      });
+      offs.push(() => mm.revert());
     }
 
     return () => offs.forEach((off) => off());
