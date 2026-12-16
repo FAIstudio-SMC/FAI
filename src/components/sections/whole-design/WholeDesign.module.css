@@ -8,6 +8,12 @@
   /* The sheet: the homepage's own ground (Line House, the studio, the hero); the lift reads by
      the shadow of Line House's edge. */
   --wd-sheet: #f9f5ef;
+  /* The way into Architecture (see EspressoWash): --wash, 0 to 1, turns the sheet espresso and its
+     ink ivory as the chapter passes. The plan's drawing keeps its own ink (under the render by then). */
+  --wash: 0;
+  --wd-ground: color-mix(in oklab, var(--c-walnut) calc(var(--wash) * 100%), var(--wd-sheet));
+  --wd-ink: color-mix(in oklab, var(--c-on-dark) calc(var(--wash) * 100%), var(--c-ink));
+  --wd-label: color-mix(in oklab, var(--c-champagne-light) calc(var(--wash) * 100%), var(--c-bronze-ink));
   --edge: clamp(20px, 3vw, 48px);
   /* The sheet's frame (see .frame): its inset from the screen, and from its border to the rulers. */
   --fr-inset: clamp(3px, 0.28vw, 6px);
@@ -16,7 +22,7 @@
   --fr-inner: calc(var(--fr-inset) + var(--fr-band) + 20px);
   --fs-phrase: clamp(1.6rem, 0.85rem + 2.55vw, 3.6rem);
   /* The frame's line. */
-  --wd-line: color-mix(in srgb, var(--c-ink) 22%, transparent);
+  --wd-line: color-mix(in srgb, var(--wd-ink) 22%, transparent);
   /* The pinned plan's width, and the height of its centre on the screen. It is placed by
      arithmetic, never by a CSS translate: the score owns its transform (GSAP would fold a
      translate into its own values and could lose the centring). */
@@ -24,8 +30,8 @@
   --plan-y: 50%;
   position: relative;
   z-index: 0; /* beneath Line House while it lifts away */
-  color: var(--c-ink);
-  background: var(--wd-sheet);
+  color: var(--wd-ink);
+  background: var(--wd-ground);
 }
 
 .track {
@@ -42,7 +48,7 @@
   justify-items: center;
   gap: clamp(2rem, 6svh, 4rem);
   padding: clamp(5rem, 14svh, 9rem) var(--gutter) clamp(4rem, 10svh, 7rem);
-  background-color: var(--wd-sheet);
+  background-color: var(--wd-ground);
 }
 
 /* The shadow of Line House's lifting edge (only while it lifts: see the curtain). */
@@ -69,7 +75,7 @@
   --fr-tick: 6px;
   --fr-step: 7px;
   --fr-clear: 14px; /* between a cross and its rulers */
-  --fr-tick-c: color-mix(in srgb, var(--c-ink) 13%, transparent);
+  --fr-tick-c: color-mix(in srgb, var(--wd-ink) 13%, transparent);
   position: absolute;
   inset: var(--fr-inset);
   border: 1px solid var(--wd-line);
@@ -119,7 +125,7 @@
 .cross::before,
 .cross::after {
   position: absolute;
-  background: color-mix(in srgb, var(--c-ink) 62%, transparent);
+  background: color-mix(in srgb, var(--wd-ink) 62%, transparent);
   content: "";
 }
 
@@ -171,7 +177,7 @@
   letter-spacing: -0.012em;
   text-align: center;
   text-transform: uppercase;
-  color: var(--c-ink);
+  color: var(--wd-ink);
 }
 
 .phrase {
@@ -192,7 +198,7 @@
  */
 .spread {
   width: min(100%, 31rem);
-  color: var(--c-ink);
+  color: var(--wd-ink);
 }
 
 .spreadTitle {
@@ -236,7 +242,7 @@
   margin: clamp(22px, 3.4svh, 38px) 0 0;
   font-size: clamp(12.5px, 0.4vw + 8px, 14.5px);
   letter-spacing: 0.17em;
-  color: var(--c-bronze-ink);
+  color: var(--wd-label);
 }
 
 .spreadNote > span {
@@ -264,15 +270,15 @@
   max-width: 43ch;
   margin: clamp(14px, 2.2svh, 22px) 0 0;
   font-size: 13.97px; /* the studio statement's setting */
-  color: var(--c-ink);
+  color: var(--wd-ink);
 }
 
 /* The way on: "Begin a project", framed as a small drawing sheet (the board's hairline border and
    its corner crosses), a size up from the site's links. On hover or focus the sheet fills with the
    brand gold (#c19a5b) from its foot, the words stay in ink (legible on the gold) and the arrow lifts. */
 .cta {
-  --cta-line: color-mix(in srgb, var(--c-ink) 34%, transparent);
-  --cta-cross: color-mix(in srgb, var(--c-ink) 62%, transparent);
+  --cta-line: color-mix(in srgb, var(--wd-ink) 34%, transparent);
+  --cta-cross: color-mix(in srgb, var(--wd-ink) 62%, transparent);
   position: relative;
   isolation: isolate;
   display: inline-flex;
@@ -288,7 +294,7 @@
   line-height: 1;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--c-ink);
+  color: var(--wd-ink);
   text-decoration: none;
   transition: color 0.45s var(--ease-out);
 }
@@ -407,6 +413,10 @@
 }
 
 @media (hover: hover) {
+  .cta:hover {
+    color: var(--c-ink); /* in ink on the gold, on the sheet or on espresso */
+  }
+
   .cta:hover::before {
     clip-path: inset(0);
   }
@@ -420,6 +430,10 @@
   .cta:hover .ctaCross::after {
     background: var(--c-bronze);
   }
+}
+
+.cta:focus-visible {
+  color: var(--c-ink);
 }
 
 .cta:focus-visible::before {
@@ -455,11 +469,11 @@
 }
 
 .captionLabel {
-  color: var(--c-bronze-ink);
+  color: var(--wd-label);
 }
 
 .captionText {
-  color: var(--c-ink);
+  color: var(--wd-ink);
 }
 
 /* Pinned and scored -------------------------------------------------------- */

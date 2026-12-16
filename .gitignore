@@ -52,6 +52,8 @@ __pycache__/
 /src/app/lab/
 /public/lab/palette-to-room/
 /public/lab/velvet-fountain/
+/public/lab/objects/
+/public/lab/interiors/
 # Scratch output.
 /outputs/
 # Local editor / agent settings.

@@ -9,6 +9,7 @@ import { pageHref } from "@/lib/base-path";
 import { cx } from "@/lib/cx";
 
 import styles from "./ArchitectureShowcase.module.css";
+import { EspressoWash } from "./EspressoWash";
 import { ThresholdBehaviour } from "./ThresholdBehaviour";
 
 /*
@@ -43,7 +44,7 @@ export function ArchitectureShowcase() {
       aria-labelledby="architecture-title"
       data-threshold-root
     >
-      <span className="chapter-plate" data-plate aria-hidden="true" />
+      <span className={cx("chapter-plate", styles.plate)} aria-hidden="true" />
 
       <div className={styles.wall} data-wall>
         <div className={styles.head}>
@@ -142,6 +143,7 @@ export function ArchitectureShowcase() {
       </div>
 
       <ThresholdBehaviour />
+      <EspressoWash />
     </section>
   );
 }

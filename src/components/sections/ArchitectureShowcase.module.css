@@ -7,6 +7,9 @@
  * beneath. A wide screen (landscape, 900px and up): the whole wall at once.
  */
 .section {
+  /* The way in (see EspressoWash): the ground is the screen's, turning from the floor plan's sheet
+     to espresso with it. Espresso without script. */
+  --wash: 1;
   --ground: rgb(193 154 91 / 0.32);
   --sill: rgb(193 154 91 / 0.55);
   --spill: rgb(232 196 140 / 0.17);
@@ -15,6 +18,10 @@
   overflow-x: clip;
   padding-block: clamp(72px, 11svh, 132px) clamp(56px, 9svh, 108px);
   color: var(--c-on-dark);
+}
+
+.section > .plate {
+  background: color-mix(in oklab, var(--c-walnut) calc(var(--wash) * 100%), #f9f5ef);
 }
 
 /* ———————————————————————————— the wall ———————————————————————————— */
@@ -34,7 +41,8 @@
   letter-spacing: -0.012em;
   text-transform: uppercase;
   font-kerning: normal;
-  color: var(--c-on-dark);
+  /* In ink on the sheet before the light changes (only the title and introduction show by then). */
+  color: color-mix(in oklab, var(--c-on-dark) calc(var(--wash) * 100%), var(--c-ink));
 }
 
 @supports (text-box: trim-both cap alphabetic) {
@@ -56,7 +64,7 @@
 .intro {
   max-width: 30em;
   margin: 0;
-  color: rgb(245 241 233 / 0.78);
+  color: color-mix(in oklab, rgb(245 241 233 / 0.78) calc(var(--wash) * 100%), var(--c-ink));
   transition:
     opacity 0.45s var(--ease-soft),
     transform 0.6s var(--ease-out);

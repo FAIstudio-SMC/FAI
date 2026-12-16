@@ -7,8 +7,8 @@ import { ScrollChoreography } from "@/components/motion/ScrollChoreography";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { ArchitectureShowcase } from "@/components/sections/ArchitectureShowcase";
 import { Consultation } from "@/components/sections/Consultation";
-import { FurnitureCollection } from "@/components/sections/FurnitureCollection";
 import { InteriorsShowcase } from "@/components/sections/InteriorsShowcase";
+import { ObjectsToKeep } from "@/components/sections/objects/ObjectsToKeep";
 import { StudioStatement } from "@/components/sections/StudioStatement";
 import { WholeDesign } from "@/components/sections/whole-design/WholeDesign";
 
@@ -26,7 +26,8 @@ export default function Home() {
         <WholeDesign />
         <ArchitectureShowcase />
         <InteriorsShowcase />
-        <FurnitureCollection />
+        {/* Objects to keep: three pieces met alone, then the collection sideways, then the way in. */}
+        <ObjectsToKeep />
         <Consultation />
       </main>
       <SiteFooter />

@@ -1,0 +1,455 @@
+/* Objects to keep. Phone first: specimens follow each other, the collection is a row to swipe. */
+.section {
+  /* The chapter's ground: the cut-outs' white dissolves into it (multiply). */
+  --ground: var(--c-stone);
+  background: var(--ground);
+  color: var(--c-ink);
+  padding-top: var(--section-space);
+}
+
+.head {
+  padding-inline: var(--gutter);
+  max-width: 44rem;
+}
+
+.kicker {
+  color: var(--c-bronze-ink);
+}
+
+.title {
+  margin-top: 20px;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: min(12vw, 4.2rem);
+  line-height: 0.95;
+  letter-spacing: -0.012em;
+}
+
+.lead {
+  margin-top: 20px;
+  max-width: 30rem;
+  color: var(--c-taupe);
+}
+
+/* ---- Specimens ---- */
+
+.scenes {
+  list-style: none;
+}
+
+.stage {
+  position: relative;
+  display: grid;
+  padding: clamp(48px, 8svh, 88px) var(--gutter) 0;
+  background: var(--ground);
+}
+
+.anchor {
+  display: none;
+}
+
+/* The cut-out's white dissolves into the page. */
+.spec {
+  justify-self: center;
+  width: auto;
+  height: 58svh;
+  max-width: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.room {
+  width: min(100%, calc(86svh * var(--rar)));
+  margin-top: 28px;
+  overflow: hidden;
+  aspect-ratio: var(--rar);
+}
+
+.room img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.card {
+  display: grid;
+  gap: 4px;
+  margin-top: 18px;
+}
+
+.no {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 300;
+  color: var(--c-bronze-ink);
+}
+
+.name {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(1.8rem, 1.2rem + 2.2vw, 3.4rem);
+  line-height: 1.05;
+}
+
+.card :global(.type-small),
+.caption :global(.type-small) {
+  color: var(--c-taupe);
+}
+
+.made {
+  margin-top: 10px;
+  color: var(--c-bronze-ink);
+}
+
+.link {
+  justify-self: start;
+  align-self: start;
+  margin-top: 8px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid currentColor;
+  color: var(--c-ink);
+  text-decoration: none;
+}
+
+.link:hover,
+.link:focus-visible {
+  color: var(--c-bronze-ink);
+}
+
+/* ---- The collection ---- */
+
+.gallery {
+  position: relative;
+  margin-top: clamp(72px, 12svh, 140px);
+}
+
+/* Positioned, so the links' screen-reader text stays inside the scrolling row. */
+.track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 48px var(--gutter) clamp(64px, 10svh, 120px);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gutter);
+  scrollbar-width: none;
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+.opening {
+  flex: none;
+  display: grid;
+  align-content: center;
+  gap: 18px;
+  width: 70vw;
+  scroll-snap-align: start;
+}
+
+.statement {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(2rem, 1.2rem + 2.4vw, 4rem);
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+}
+
+/* One even rhythm: every frame the same size and proportion. */
+.row {
+  display: flex;
+  gap: 24px;
+  list-style: none;
+}
+
+.piece {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 72vw;
+  scroll-snap-align: center;
+}
+
+/* A slight warm glow on the wall around each photograph; warmest for the piece in the middle. */
+.plate {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+}
+
+.glow {
+  position: absolute;
+  z-index: -1;
+  inset: -14% -22%;
+  /* A soft gradient alone: no filter to redraw as its strength changes. */
+  background: radial-gradient(
+    closest-side,
+    rgb(212 172 104 / 0.42),
+    rgb(212 172 104 / 0.28) 34%,
+    rgb(212 172 104 / 0.12) 64%,
+    rgb(212 172 104 / 0.03) 86%,
+    rgb(212 172 104 / 0) 100%
+  );
+  pointer-events: none;
+}
+
+.frame {
+  width: 100%;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  background: var(--c-line);
+}
+
+.frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.caption {
+  display: grid;
+  gap: 3px;
+  align-content: start;
+}
+
+.pieceName {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: 1.45rem;
+  line-height: 1.1;
+}
+
+.pieceName .no {
+  margin-right: 6px;
+  font-size: 0.8em;
+}
+
+/* ---- Coda: after the row, the page turns down again; one line and the way in. ---- */
+
+.coda {
+  display: grid;
+  justify-items: center;
+  gap: 22px;
+  padding: clamp(24px, 4svh, 48px) var(--gutter) clamp(96px, 16svh, 180px);
+  text-align: center;
+}
+
+.codaLine {
+  max-width: 18em;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(2rem, 1.1rem + 2.9vw, 4.6rem);
+  line-height: 1.06;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+/* Walnut, in the same warm light as the photographs; fills with the brand gold from its foot. */
+.button {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: clamp(14px, 2.4svh, 28px);
+  padding: 21px 30px 20px 32px;
+  overflow: hidden;
+  background: var(--c-walnut);
+  color: var(--c-on-dark);
+  text-decoration: none;
+  box-shadow: 0 0 56px 10px rgb(212 172 104 / 0.22);
+  transition:
+    color 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.button::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--c-champagne);
+  transform: scaleY(0);
+  transform-origin: 50% 100%;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.button:hover,
+.button:focus-visible {
+  color: var(--c-walnut);
+  box-shadow: 0 0 72px 16px rgb(212 172 104 / 0.36);
+}
+
+.button:hover::before,
+.button:focus-visible::before {
+  transform: scaleY(1);
+}
+
+.button:focus-visible {
+  outline: 1px solid var(--c-bronze);
+  outline-offset: 5px;
+}
+
+.buttonArrow {
+  width: 11px;
+  height: 11px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.button:hover .buttonArrow,
+.button:focus-visible .buttonArrow {
+  transform: translate(2px, -2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .button::before,
+  .buttonArrow {
+    transition: none;
+  }
+}
+
+/* ---- Wide screens with motion ---- */
+@media (min-width: 900px) and (orientation: landscape) and (prefers-reduced-motion: no-preference) {
+  .head {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+    max-width: none;
+    align-items: end;
+  }
+
+  .chapter {
+    grid-column: 1 / -1;
+  }
+
+  .title {
+    grid-column: 1 / 8;
+    font-size: clamp(3.4rem, 1rem + 5.6vw, 8.4rem);
+  }
+
+  .lead {
+    grid-column: 9 / 13;
+  }
+
+  /* Each piece holds the screen for a further 125svh of scroll: a sticky screen in a tall scene. */
+  .scenes > li {
+    height: 225svh;
+  }
+
+  .stage {
+    position: sticky;
+    top: 0;
+    display: block;
+    height: 100svh;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .spec {
+    position: absolute;
+    top: 8svh;
+    left: calc(50% - 42svh * var(--sar));
+    height: 84svh;
+    max-width: none;
+    will-change: transform;
+  }
+
+  /* Where the specimen comes to rest: bottom left, clear of the room. */
+  .anchor {
+    display: block;
+    position: absolute;
+    left: var(--gutter);
+    bottom: 7svh;
+    width: calc(100% - var(--gutter) * 2 - 86svh * var(--rar) - 6vw);
+    height: 52svh;
+    pointer-events: none;
+  }
+
+  .room {
+    position: absolute;
+    top: 7svh;
+    right: var(--gutter);
+    width: auto;
+    height: 86svh;
+    margin: 0;
+  }
+
+  .card {
+    position: absolute;
+    top: 7svh;
+    left: var(--gutter);
+    width: min(26rem, calc(100% - var(--gutter) * 2 - 86svh * var(--rar) - 6vw));
+    margin: 0;
+  }
+
+  /*
+   * The row's scroll length is its own width beyond the screen, set here from its parts so the page
+   * has its final length from the first paint: the margins, the opening, and per piece a gap and a frame.
+   */
+  .gallery {
+    --frame-h: 64svh;
+    height: calc(
+      100svh + 2 * var(--gutter) + clamp(340px, 27vw, 480px) + var(--pieces) * (9vw + var(--frame-h) * 0.8) - 100vw
+    );
+    margin: 0;
+  }
+
+  .galleryStage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+  }
+
+  .track {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: max-content;
+    gap: 9vw;
+    padding: 0 var(--gutter);
+    overflow: visible;
+    scroll-snap-type: none;
+    will-change: transform;
+  }
+
+  .opening {
+    width: clamp(340px, 27vw, 480px);
+  }
+
+  .row {
+    gap: 9vw;
+  }
+
+  .piece {
+    width: calc(var(--frame-h) * 0.8);
+  }
+
+  .plate {
+    width: auto;
+  }
+
+  .frame {
+    width: auto;
+    height: var(--frame-h);
+  }
+
+  .caption {
+    height: 4.8rem;
+  }
+
+  .coda {
+    padding-top: clamp(40px, 7svh, 88px);
+  }
+}
