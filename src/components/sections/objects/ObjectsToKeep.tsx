@@ -20,9 +20,9 @@ const pad = (n: number) => String(n).padStart(2, "0");
 /*
  * Objects to keep — the furniture chapter.
  *
- * Three pieces are met alone first: each appears as a specimen on the bare page, nothing beside it,
+ * Two pieces are met alone first: each appears as a specimen on the bare page, nothing beside it,
  * then steps aside while the room it belongs to rises next to it. After them the collection opens
- * sideways: further pieces in one even rhythm, each photograph drifting slightly inside its frame and
+ * sideways: four further pieces in one even rhythm, each photograph drifting slightly inside its frame and
  * standing in a slight warm glow, the piece in the middle of the screen the one fully lit. The row
  * follows the scroll freely and ends on its last photograph. Then the page turns down again into a
  * short coda: one line, and the way into the whole collection.
