@@ -7,7 +7,7 @@ import { ScrollChoreography } from "@/components/motion/ScrollChoreography";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { ArchitectureShowcase } from "@/components/sections/ArchitectureShowcase";
 import { Consultation } from "@/components/sections/Consultation";
-import { InteriorsShowcase } from "@/components/sections/InteriorsShowcase";
+import { InHand } from "@/components/sections/interiors/InHand";
 import { ObjectsToKeep } from "@/components/sections/objects/ObjectsToKeep";
 import { StudioStatement } from "@/components/sections/StudioStatement";
 import { WholeDesign } from "@/components/sections/whole-design/WholeDesign";
@@ -25,8 +25,9 @@ export default function Home() {
         {/* Right there with you, for the whole design: uncovered by Line House, a plan built and furnished. */}
         <WholeDesign />
         <ArchitectureShowcase />
-        <InteriorsShowcase />
-        {/* Objects to keep: three pieces met alone, then the collection sideways, then the way in. */}
+        {/* Interiors, in hand: two rooms seen through a sample card; what the visitor lingers on becomes their first board. */}
+        <InHand />
+        {/* Objects to keep: two pieces met alone, then four from the collection sideways, then the way in. */}
         <ObjectsToKeep />
         <Consultation />
       </main>

@@ -102,7 +102,8 @@ export function CustomCursor() {
       if (!el) return;
       hoverTarget = el.closest(INTERACTIVE) ? 1 : 0;
       toneTarget = el.closest("[data-tone]")?.getAttribute("data-tone") === "dark" ? 1 : 0;
-      hiddenOverText = !!el.closest(TEXT_ENTRY) || !!document.querySelector("dialog[open]");
+      // Also where something else is the cursor (data-cursor="none": the Interiors sample card).
+      hiddenOverText = !!el.closest(TEXT_ENTRY) || !!el.closest('[data-cursor="none"]') || !!document.querySelector("dialog[open]");
     };
 
     /** Advances the rope towards the head; returns the thread's current length. */

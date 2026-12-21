@@ -1,0 +1,545 @@
+/* Interiors: "In hand" (see InHand.tsx). The phone first; a wide landscape screen sets the plate
+   beside its notes. */
+.section {
+  --plate: min(calc(100vw - 2 * var(--gutter)), 50svh);
+  --win: 104px;
+  --pad: 5px;
+  /* The scroll the stage is held for: one, and it takes the visitor to the second room. */
+  --hold: 70svh;
+  --card: #fbf8f2;
+  position: relative;
+  padding-top: var(--section-space);
+  background: var(--c-ivory);
+  color: var(--c-ink);
+}
+
+/* ———————————————————————————— head ———————————————————————————— */
+.head {
+  display: grid;
+  gap: 18px;
+  padding-inline: var(--gutter);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 1rem + 5.6vw, 8.4rem);
+  font-weight: 300;
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+}
+
+.intro {
+  display: grid;
+  gap: 16px;
+  max-width: 34rem;
+}
+
+.lead,
+.body {
+  margin: 0;
+}
+
+.body {
+  color: var(--c-taupe);
+}
+
+/* ———————————————————————————— the visit ———————————————————————————— */
+.track {
+  position: relative;
+  height: calc(100svh + var(--hold));
+  margin-top: clamp(24px, 5svh, 64px);
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  height: 100svh;
+  padding: calc(var(--header-h) + 10px) var(--gutter) 14px;
+}
+
+.plate {
+  position: relative;
+  width: var(--plate);
+  flex: none;
+}
+
+/* The room, in a square frame, cropped about its own point. */
+.window {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  container-type: size;
+  background: var(--c-line);
+  touch-action: pan-y;
+}
+
+.picture {
+  --pw: max(100cqw, 100cqh * var(--ar));
+  --ph: max(100cqh, 100cqw / var(--ar));
+  position: absolute;
+  top: calc((100cqh - var(--ph)) * var(--cy));
+  left: calc((100cqw - var(--pw)) * var(--cx));
+  width: var(--pw);
+  height: var(--ph);
+  visibility: hidden;
+}
+
+.picture img {
+  object-fit: cover;
+}
+
+.picture[data-on] {
+  z-index: 2;
+  visibility: visible;
+}
+
+/* The room before, under the one being laid. */
+.picture[data-last] {
+  z-index: 1;
+  visibility: visible;
+}
+
+/* The room steps back a little while the card is in hand. */
+.veil {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: rgb(32 27 23 / 0.14);
+  opacity: 0;
+  transition: opacity 0.6s var(--ease-out);
+  pointer-events: none;
+}
+
+.window[data-looking] .veil {
+  opacity: 1;
+}
+
+/* The passage between the rooms: a surface, magnified, opening to the frame and becoming another. */
+.pass {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.pass > span {
+  position: absolute;
+  inset: 0;
+  background-color: var(--c-line);
+  background-repeat: no-repeat;
+}
+
+/* The sample card: card stock, a window onto the surface, its name below. */
+.card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 4;
+  width: calc(var(--win) + 2 * var(--pad));
+  padding: var(--pad);
+  background: var(--card);
+  box-shadow:
+    0 calc(10px + var(--lift, 0) * 16px) calc(24px + var(--lift, 0) * 26px) calc(-12px - var(--lift, 0) * 4px) rgb(32 27 23 / 0.46),
+    0 1px 3px rgb(32 27 23 / 0.16);
+  transform-origin: calc(var(--pad) + var(--win) / 2) calc(var(--pad) + var(--win) / 2);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* On a touch screen the card can be picked up and moved. */
+@media (hover: none), (pointer: coarse) {
+  .card {
+    pointer-events: auto;
+    touch-action: none;
+  }
+}
+
+.lens {
+  display: block;
+  width: var(--win);
+  aspect-ratio: 1;
+  background-color: var(--c-line);
+  background-repeat: no-repeat;
+}
+
+.cardLabel {
+  display: grid;
+  gap: 3px;
+  padding: 7px 2px 1px;
+}
+
+.cardName {
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 300;
+  line-height: 1.1;
+  transition: opacity 0.3s ease;
+}
+
+.cardNote {
+  display: none;
+  color: var(--c-taupe);
+  font-size: 0.6875rem;
+  line-height: 1.35;
+  transition: opacity 0.3s ease;
+}
+
+.cardLabel[data-off] > * {
+  opacity: 0.35;
+}
+
+.caption {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 10px 0 0;
+  color: var(--c-taupe);
+}
+
+.visual {
+  color: var(--c-taupe);
+}
+
+/* ———————————————————————————— the room's notes ———————————————————————————— */
+.side {
+  display: grid;
+  gap: 12px;
+  width: var(--plate);
+}
+
+/* The notes change with the room: they rise in, line by line. */
+.notes > * {
+  animation: rise 0.8s var(--ease-out) both;
+}
+
+.notes > :nth-child(2) {
+  animation-delay: 0.08s;
+}
+
+.notes > :nth-child(3) {
+  animation-delay: 0.16s;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.roomTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 0.9rem + 2.2vw, 3.4rem);
+  font-weight: 300;
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+}
+
+.roomLine {
+  margin: 10px 0 0;
+  color: var(--c-taupe);
+}
+
+/* What the room is made of: named in Ivar; the one under the card in ink, marked in gold; those
+   kept, with a gold point. */
+.index {
+  display: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.material {
+  position: relative;
+  display: block;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: color-mix(in srgb, var(--c-ink) 50%, transparent);
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 0.8rem + 0.45vw, 1.32rem);
+  font-weight: 300;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.35s ease;
+}
+
+.material::before {
+  content: "";
+  position: absolute;
+  top: 52%;
+  left: -30px;
+  width: 18px;
+  height: 1px;
+  background: var(--c-champagne);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.5s var(--ease-out);
+}
+
+.material:is(:hover, :focus-visible),
+.material[aria-current] {
+  color: var(--c-ink);
+}
+
+.material[aria-current]::before {
+  transform: scaleX(1);
+}
+
+.material[data-kept]::after {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-left: 0.55em;
+  border-radius: 50%;
+  background: var(--c-champagne);
+  vertical-align: 0.22em;
+}
+
+/* The samples in hand. */
+.tray {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 44px;
+}
+
+.trayLabel {
+  flex: none;
+  margin: 0;
+  color: var(--c-bronze-ink);
+}
+
+.trayList {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trayChip {
+  width: min(38px, 9vw);
+  aspect-ratio: 1;
+  background-color: var(--c-line);
+  background-repeat: no-repeat;
+  box-shadow:
+    0 0 0 3px var(--card),
+    0 7px 14px -6px rgb(32 27 23 / 0.45);
+}
+
+/* A place waiting for a sample. */
+.trayPlace {
+  width: min(38px, 9vw);
+  aspect-ratio: 1;
+  box-shadow: inset 0 0 0 1px var(--c-line);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .window {
+    cursor: none;
+  }
+}
+
+/* ———————————————————————————— the board ———————————————————————————— */
+.close {
+  display: grid;
+  gap: 44px;
+  padding: clamp(72px, 13svh, 160px) var(--gutter) var(--section-space);
+}
+
+.closeLabel {
+  margin: 0;
+  color: var(--c-bronze-ink);
+}
+
+.closeTitle {
+  margin: 16px 0 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-display-m);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: var(--tr-display);
+  text-wrap: balance;
+}
+
+.closeBody {
+  max-width: 30rem;
+  margin: 22px 0 0;
+  color: var(--c-taupe);
+}
+
+.cta {
+  margin-top: 30px;
+}
+
+/* A presentation board: the samples laid on it by hand. */
+.board {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 18px 16px;
+  margin: 0;
+  padding: 20px;
+  list-style: none;
+  background: var(--c-stone);
+  box-shadow:
+    inset 0 0 0 1px rgb(32 27 23 / 0.05),
+    0 40px 70px -50px rgb(32 27 23 / 0.5);
+}
+
+.chip {
+  display: grid;
+  gap: 3px;
+  padding: 6px 6px 10px;
+  background: var(--card);
+  box-shadow:
+    0 16px 26px -18px rgb(32 27 23 / 0.5),
+    0 1px 2px rgb(32 27 23 / 0.12);
+  transform: rotate(var(--turn, 0deg));
+}
+
+.chip:first-child {
+  grid-row: span 2;
+  align-self: center;
+}
+
+.chip:nth-child(3) {
+  align-self: end;
+}
+
+.chip:nth-child(4) {
+  margin-top: 10px;
+}
+
+.chipWindow {
+  display: block;
+  aspect-ratio: 1;
+  margin-bottom: 7px;
+  background-color: var(--c-line);
+  background-repeat: no-repeat;
+}
+
+.chipName {
+  font-family: var(--font-display);
+  font-size: clamp(0.98rem, 0.8rem + 0.3vw, 1.15rem);
+  font-weight: 300;
+  line-height: 1.1;
+}
+
+.chip:first-child .chipName {
+  font-size: clamp(1.1rem, 0.85rem + 0.6vw, 1.55rem);
+}
+
+.chipFrom {
+  color: var(--c-taupe);
+  font-size: 0.625rem;
+}
+
+/* ———————————————————————————— a wide screen ———————————————————————————— */
+@media (min-width: 900px) and (orientation: landscape) {
+  .section {
+    --stage-pad: clamp(28px, 6svh, 64px);
+    --plate: min(calc(100svh - var(--header-h) - 2 * var(--stage-pad) - 34px), 44vw, 780px);
+    --win: clamp(150px, 11.5vw, 200px);
+    --pad: 7px;
+  }
+
+  .head {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+    align-items: end;
+  }
+
+  .chapter {
+    grid-column: 1 / -1;
+  }
+
+  .title {
+    grid-column: 1 / 7;
+  }
+
+  .intro {
+    grid-column: 8 / 13;
+    padding-bottom: 0.6em;
+  }
+
+  .stage {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: clamp(56px, 7vw, 140px);
+    padding: calc(var(--header-h) + var(--stage-pad)) var(--gutter) var(--stage-pad);
+  }
+
+  .cardName {
+    font-size: 1.08rem;
+  }
+
+  .cardNote {
+    display: block;
+  }
+
+  .side {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    max-width: 30rem;
+    height: calc(var(--plate) + 34px);
+    gap: 0;
+  }
+
+
+  .roomLine {
+    margin-top: 12px;
+  }
+
+  .index {
+    display: grid;
+    margin-top: clamp(22px, 4svh, 40px);
+  }
+
+  .tray {
+    margin-top: auto;
+  }
+
+  .close {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+    align-items: center;
+  }
+
+  .closeText {
+    grid-column: 1 / 6;
+  }
+
+  .board {
+    grid-column: 7 / 13;
+    grid-template-columns: 1.7fr repeat(2, minmax(0, 1fr));
+    gap: clamp(16px, 1.8vw, 28px);
+    padding: clamp(22px, 2.6vw, 42px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .veil,
+  .material,
+  .material::before {
+    transition: none;
+  }
+
+  .notes > * {
+    animation: none;
+  }
+}
