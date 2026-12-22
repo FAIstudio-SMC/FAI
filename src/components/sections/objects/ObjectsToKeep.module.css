@@ -78,13 +78,6 @@
   margin-top: 18px;
 }
 
-.no {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 300;
-  color: var(--c-bronze-ink);
-}
-
 .name {
   font-family: var(--font-display);
   font-weight: 300;
@@ -223,11 +216,6 @@
   font-weight: 300;
   font-size: 1.45rem;
   line-height: 1.1;
-}
-
-.pieceName .no {
-  margin-right: 6px;
-  font-size: 0.8em;
 }
 
 /* ---- Coda: after the row, the page turns down again; one line and the way in. ---- */

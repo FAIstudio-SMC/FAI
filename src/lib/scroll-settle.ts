@@ -42,6 +42,11 @@ export interface SettleOptions {
    * the reader has gone back a screen. Never for keys, the scrollbar, links or touch.
    */
   stop?: number;
+  /**
+   * Hold at the soft stop however the page arrives there on the way down: also when the settle itself
+   * glides onto it, what is left of the same scroll is absorbed, and only a new one goes on.
+   */
+  dwell?: boolean;
 }
 
 /** The usual rule between rests: on into the next once `commit` of the way there, else back. */
@@ -61,7 +66,7 @@ export function restRule(rests: number[], commit: number) {
 }
 
 /** Starts the settle; returns its cleanup. */
-export function settleScroll({ trigger, range, toScore, toScroll, target, stop }: SettleOptions) {
+export function settleScroll({ trigger, range, toScore, toScroll, target, stop, dwell = false }: SettleOptions) {
   let lenis: Lenis | null = null;
   const off = process.env.NODE_ENV !== "production" && new URLSearchParams(window.location.search).get("settle") === "0";
   const pos = { y: 0 };
@@ -71,11 +76,14 @@ export function settleScroll({ trigger, range, toScore, toScroll, target, stop }
   const halt = () => {
     tween?.kill();
     tween = null;
+    landing = false;
   };
   // The soft stop: caught once on this way through; holding while the flick dies away.
   let caught = false;
   let holding = false;
   let lastWheel = 0;
+  // Gliding onto the soft stop, on the way down (dwell).
+  let landing = false;
   const release = () => {
     quiet.pause();
     giveUp.pause();
@@ -103,6 +111,15 @@ export function settleScroll({ trigger, range, toScore, toScroll, target, stop }
       },
     });
   };
+  const holdHere = () => {
+    caught = true;
+    holding = true;
+    lenis?.stop();
+  };
+  const letDieAway = () => {
+    quiet.restart(true);
+    giveUp.restart(true);
+  };
   const onSmoothScroll = () => {
     if (stop === undefined || !lenis || off) return;
     const y = lenis.animatedScroll;
@@ -111,14 +128,9 @@ export function settleScroll({ trigger, range, toScore, toScroll, target, stop }
     if (caught || holding || tween || pointerDown) return;
     if (performance.now() - lastWheel > 400 || lenis.direction !== 1) return;
     if (y >= at - 1 || lenis.targetScroll <= at + 1) return;
-    caught = true;
-    holding = true;
     const v0 = lenis.velocity * 60;
-    lenis.stop();
-    glide(at, y, v0, () => {
-      quiet.restart(true);
-      giveUp.restart(true);
-    });
+    holdHere();
+    glide(at, y, v0, letDieAway);
   };
   const scrollTo = (y: number) => (lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : window.scrollTo(0, y));
   const settle = () => {
@@ -132,7 +144,14 @@ export function settleScroll({ trigger, range, toScore, toScroll, target, stop }
     if (rest === null) return;
     const to = toScroll(rest);
     if (Math.abs(to - y0) < 1) return;
-    glide(to, y0, lenis ? lenis.velocity * 60 : 0);
+    const lands = dwell && !!lenis && rest === stop && to > y0;
+    glide(to, y0, lenis ? lenis.velocity * 60 : 0, () => {
+      landing = false;
+      if (!lands) return;
+      holdHere();
+      letDieAway();
+    });
+    landing = lands;
   };
   const later = gsap.delayedCall(0.16, settle).pause();
   // Smooth scrolling: each wheel step says which way the reader is going; the settle waits for a
@@ -152,6 +171,8 @@ export function settleScroll({ trigger, range, toScore, toScroll, target, stop }
         if (!tween) quiet.restart(true);
         return;
       }
+      // Still scrolling down as the page glides onto the stop: it lands all the same.
+      if (landing && deltaY > 0) return holdHere();
       halt();
       if (deltaY) dir = Math.sign(deltaY);
       later.restart(true);

@@ -2,6 +2,7 @@
 
 import { memo, useEffect, useRef, useState } from "react";
 
+import { RaceLink } from "@/components/ui/RaceLink";
 import { withBase } from "@/lib/base-path";
 import { cx } from "@/lib/cx";
 import { FULL_MOTION, gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
@@ -24,22 +25,22 @@ import { wholeDesign as c } from "./whole-design-content";
  *         room outward from the front door, then the rooms' names
  *    3–4  colour: the names step back and the illustrative render floods the plan from the front
  *         door outward, a widening circle with a soft edge, every material in its light
- *    4–5  the spread: the drawing board is put away (the rulers draw back into their middles, the
+ * 4–4.55 the spread, at twice the score's pace (one scroll brings it in briskly): the drawing board is put away (the rulers draw back into their middles, the
  *         corner crosses turn away, the border fades) and the page is left; the plan settles to
  *         one side (above, on a narrow or upright screen) as a picture on an editorial spread, and
  *         the studio's promise is set beside it: the headline converging line by line (each
  *         rising into place as its letters close up, as the walls converged), its note, the
  *         text, the way on
- *  5–5.6  the way on is framed: the drawing board, put away a moment before, comes back in small
- *         around "Begin a project" (its sides ruled out from their middles, its crosses turning
- *         back), and the spread holds. A quick flick is caught here and eased to rest (a soft stop,
+ *         The spread holds there. A quick flick is caught there and eased to rest (a soft stop,
  *         once on each way through), so the promise and the way on are seen; the next scroll moves on
  *
  * Each screen comes to rest on a whole moment (the shared settle finishes what the scroll starts).
  * Reduced motion, or no script: the phrases, the rendered plan and the spread, on the page.
  */
-const END = 5.6;
-/** (No rest at 5: from the plan in colour, one scroll carries on to the framed way on.) */
+const END = 4.55;
+/** The spread's beat plays at this share of the score's length (from 4 to just before END), so the
+ *  step to it is short: a single wheel notch commits to it, and the settle brings it in briskly. */
+const PACE = 0.5;
 const RESTS = [-1, 0, 1, 2, 3, 4, END];
 const COMMIT = 0.1;
 /** The sheet rises at this fraction of the scroll's speed while it is uncovered (the footer's). */
@@ -142,9 +143,6 @@ export function WholeDesign() {
         const titleLines = q("[data-title-line]");
         const [spreadText, spreadLink] = ["text", "link"].map((k) => one(`[data-spread-${k}]`));
         const noteParts = q("[data-note-part]");
-        const ctaAcross = q('[data-cta-side="top"], [data-cta-side="bottom"]');
-        const ctaDown = q('[data-cta-side="left"], [data-cta-side="right"]');
-        const ctaCrosses = q("[data-cta-corner]");
         const point = (el: Element) => (el.getAttribute("data-at") ?? "0 0").split(" ").map(Number);
         const [cx0, cy0] = PLAN_CENTRE;
         const [ex, ey] = PLAN_ENTRY;
@@ -247,32 +245,31 @@ export function WholeDesign() {
         };
         place();
         ScrollTrigger.addEventListener("refresh", place);
-        tl.to(captions[2], { autoAlpha: 0, duration: 0.14 }, at(4.04));
-        tl.to(rulesAcross, { scaleX: 0, duration: 0.34, ease: "power2.inOut" }, at(4.04));
-        tl.to(rulesDown, { scaleY: 0, duration: 0.34, ease: "power2.inOut" }, at(4.04));
-        tl.to(crosses, { autoAlpha: 0, rotation: 45, duration: 0.24, ease: "power1.in" }, at(4.1));
-        tl.to(frame, { autoAlpha: 0, duration: 0.26, ease: "power1.in" }, at(4.16));
-        tl.fromTo(settle, { p: 0 }, { p: 1, duration: 0.56, ease: "power3.inOut", onUpdate: place }, at(4.1));
+        // (Played at PACE: its own timeline, placed at 4.)
+        const beat = gsap.timeline();
+        beat.to(captions[2], { autoAlpha: 0, duration: 0.14 }, 0.04);
+        beat.to(rulesAcross, { scaleX: 0, duration: 0.34, ease: "power2.inOut" }, 0.04);
+        beat.to(rulesDown, { scaleY: 0, duration: 0.34, ease: "power2.inOut" }, 0.04);
+        beat.to(crosses, { autoAlpha: 0, rotation: 45, duration: 0.24, ease: "power1.in" }, 0.1);
+        beat.to(frame, { autoAlpha: 0, duration: 0.26, ease: "power1.in" }, 0.16);
+        beat.fromTo(settle, { p: 0 }, { p: 1, duration: 0.56, ease: "power3.inOut", onUpdate: place }, 0.1);
         // Then the words: the headline converges, line by line, rising into place as its letters
         // close up; its note is set, a phrase at a time; the text is uncovered; the way on.
-        tl.fromTo(
+        beat.fromTo(
           titleLines,
           { yPercent: 140, "--track": TRACK_FROM },
           { yPercent: 0, "--track": 0, duration: 0.46, stagger: 0.075, ease: "expo.out" },
-          at(4.36),
+          0.36,
         );
-        tl.fromTo(noteParts, { autoAlpha: 0, x: -6 }, { autoAlpha: 1, x: 0, duration: 0.2, stagger: 0.06, ease: "power2.out" }, at(4.6));
-        tl.fromTo(
+        beat.fromTo(noteParts, { autoAlpha: 0, x: -6 }, { autoAlpha: 1, x: 0, duration: 0.2, stagger: 0.06, ease: "power2.out" }, 0.6);
+        beat.fromTo(
           spreadText,
           { clipPath: "inset(0% 0% 100% 0%)", y: 10 },
           { clipPath: "inset(0% 0% 0% 0%)", y: 0, duration: 0.34, ease: "power2.out" },
-          at(4.72),
+          0.72,
         );
-        tl.fromTo(spreadLink, { autoAlpha: 0, x: -6 }, { autoAlpha: 1, x: 0, duration: 0.2, ease: "power2.out" }, at(4.84));
-        // VI. The way on is framed: the board's sides ruled out from their middles, its crosses turning back.
-        tl.fromTo(ctaAcross, { scaleX: 0 }, { scaleX: 1, duration: 0.36, ease: "power2.inOut" }, at(5.02));
-        tl.fromTo(ctaDown, { scaleY: 0 }, { scaleY: 1, duration: 0.36, ease: "power2.inOut" }, at(5.02));
-        tl.fromTo(ctaCrosses, { autoAlpha: 0, rotation: 45 }, { autoAlpha: 1, rotation: 0, duration: 0.24, stagger: 0.03, ease: "power1.out" }, at(5.22));
+        beat.fromTo(spreadLink, { autoAlpha: 0, x: -6 }, { autoAlpha: 1, x: 0, duration: 0.2, ease: "power2.out" }, 0.84);
+        tl.add(beat.timeScale(1 / PACE), at(4));
         tl.to({}, { duration: 0.001 }, at(END) - 0.001);
 
         const trigger = ScrollTrigger.create({
@@ -381,22 +378,8 @@ export function WholeDesign() {
               <p className={cx(styles.spreadText, "type-lead")} data-spread-text>
                 {sp.text}
               </p>
-              {/* The way on, framed as a small drawing sheet: the board's ruled border and corner
-                  crosses (drawn in by the score); on hover it fills with the brand gold. */}
-              <a href={sp.link.href} className={styles.cta} data-spread-link>
-                <span className={styles.ctaFrame} aria-hidden="true">
-                  {["top", "right", "bottom", "left"].map((side) => (
-                    <span key={side} className={styles.ctaSide} data-cta-side={side} />
-                  ))}
-                  {["tl", "tr", "br", "bl"].map((corner) => (
-                    <span key={corner} className={styles.ctaCross} data-cta-corner={corner} />
-                  ))}
-                </span>
-                <span className={styles.ctaLabel}>{sp.link.label}</span>
-                <svg className={styles.ctaArrow} viewBox="0 0 12 12" aria-hidden="true" focusable="false">
-                  <path d="M2.5 9.5 9.5 2.5M3.9 2.5h5.6v5.6" />
-                </svg>
-              </a>
+              {/* The way on: its words in the logo's gold, led by racing chevrons. */}
+              <RaceLink href={sp.link.href} label={sp.link.label} className={styles.cta} data-spread-link />
             </div>
           </div>
           <span className={styles.shade} data-shade aria-hidden="true" />

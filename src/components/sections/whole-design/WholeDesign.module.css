@@ -276,183 +276,15 @@
 /* The way on: "Begin a project", framed as a small drawing sheet (the board's hairline border and
    its corner crosses), a size up from the site's links. On hover or focus the sheet fills with the
    brand gold (#c19a5b) from its foot, the words stay in ink (legible on the gold) and the arrow lifts. */
+/* "Begin a project" (components/ui/RaceLink), under the text, in the note's colour. */
+.spread .cta {
+  color: var(--wd-label);
+}
+
 .cta {
-  --cta-line: color-mix(in srgb, var(--wd-ink) 34%, transparent);
-  --cta-cross: color-mix(in srgb, var(--wd-ink) 62%, transparent);
-  position: relative;
-  isolation: isolate;
-  display: inline-flex;
-  align-items: center;
-  gap: 1.1em;
   align-self: start;
   justify-self: start;
-  margin-top: clamp(24px, 3.8svh, 40px);
-  padding: 1.2em 1.75em 1.15em;
-  font-family: var(--font-sans);
-  font-size: clamp(12.5px, 0.4vw + 8px, 14.5px);
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--wd-ink);
-  text-decoration: none;
-  transition: color 0.45s var(--ease-out);
-}
-
-.cta::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--c-champagne); /* #c19a5b, the brand gold */
-  clip-path: inset(100% 0 0 0);
-  transition: clip-path 0.55s var(--ease-out);
-}
-
-.ctaFrame {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.ctaSide {
-  position: absolute;
-  background: var(--cta-line);
-}
-
-.ctaSide:is([data-cta-side="top"], [data-cta-side="bottom"]) {
-  left: 0;
-  right: 0;
-  height: 1px;
-}
-
-.ctaSide:is([data-cta-side="left"], [data-cta-side="right"]) {
-  top: 0;
-  bottom: 0;
-  width: 1px;
-}
-
-.ctaSide[data-cta-side="top"] {
-  top: 0;
-}
-
-.ctaSide[data-cta-side="bottom"] {
-  bottom: 0;
-}
-
-.ctaSide[data-cta-side="left"] {
-  left: 0;
-}
-
-.ctaSide[data-cta-side="right"] {
-  right: 0;
-}
-
-/* The board's crosses, one on each corner. */
-.ctaCross {
-  position: absolute;
-  width: 9px;
-  height: 9px;
-}
-
-.ctaCross::before,
-.ctaCross::after {
-  content: "";
-  position: absolute;
-  background: var(--cta-cross);
-  transition: background-color 0.45s ease;
-}
-
-.ctaCross::before {
-  top: 4px;
-  left: 0;
-  width: 9px;
-  height: 1px;
-}
-
-.ctaCross::after {
-  top: 0;
-  left: 4px;
-  width: 1px;
-  height: 9px;
-}
-
-.ctaCross[data-cta-corner="tl"] {
-  top: -4px;
-  left: -4px;
-}
-
-.ctaCross[data-cta-corner="tr"] {
-  top: -4px;
-  right: -4px;
-}
-
-.ctaCross[data-cta-corner="br"] {
-  right: -4px;
-  bottom: -4px;
-}
-
-.ctaCross[data-cta-corner="bl"] {
-  bottom: -4px;
-  left: -4px;
-}
-
-.ctaArrow {
-  flex: none;
-  width: 0.95em;
-  height: 0.95em;
-  fill: none;
-  stroke: var(--c-bronze);
-  stroke-width: 1.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
-  transition:
-    transform 0.45s var(--ease-out),
-    stroke 0.45s ease;
-}
-
-@media (hover: hover) {
-  .cta:hover {
-    color: var(--c-ink); /* in ink on the gold, on the sheet or on espresso */
-  }
-
-  .cta:hover::before {
-    clip-path: inset(0);
-  }
-
-  .cta:hover .ctaArrow {
-    transform: translate(2px, -2px);
-    stroke: var(--c-ink);
-  }
-
-  .cta:hover .ctaCross::before,
-  .cta:hover .ctaCross::after {
-    background: var(--c-bronze);
-  }
-}
-
-.cta:focus-visible {
-  color: var(--c-ink);
-}
-
-.cta:focus-visible::before {
-  clip-path: inset(0);
-}
-
-.cta:focus-visible .ctaArrow {
-  transform: translate(2px, -2px);
-  stroke: var(--c-ink);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cta,
-  .cta::before,
-  .ctaArrow,
-  .ctaCross::before,
-  .ctaCross::after {
-    transition: none;
-  }
+  margin-top: clamp(12px, 2.4svh, 28px);
 }
 
 .captions {
@@ -482,8 +314,8 @@
 }
 
 .section[data-motion] .track {
-  /* 5.6 screens of score once pinned (rests 0–4, then the framed way on at 5.6), plus the stage. */
-  height: 660svh;
+  /* 4.55 screens of score once pinned (rests 0–4, then the spread at 4.55), plus the stage. */
+  height: 555svh;
 }
 
 .section[data-motion] .stage {

@@ -15,7 +15,6 @@ export interface IntroStep {
 }
 
 export const studioIntro = {
-  index: "01",
   label: "Studio",
   kicker: "We design from the light inwards:",
   steps: [

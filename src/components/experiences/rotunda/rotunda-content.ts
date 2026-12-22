@@ -19,7 +19,6 @@ export interface RotundaRoom {
 }
 
 export const rotunda = {
-  index: "03",
   label: "Interiors",
   title: "Rooms, in the order light finds them.",
   lead: "Every interior we plan begins with how daylight moves through it. Step inside and follow one day around the room, from morning stone to evening timber.",

@@ -177,7 +177,7 @@ export function Rotunda() {
 
           {/* The chapter's entrance text: above the column, or on the page beside the door. */}
           <header ref={facadeRef} className={cx("page-grid", styles.intro)}>
-            <ChapterLabel index={rotunda.index} label={rotunda.label} className={styles.chapter} />
+            <ChapterLabel label={rotunda.label} className={styles.chapter} />
             <h2 id="rotunda-title" className={cx(styles.title, "type-display-l")}>
               {rotunda.title}
             </h2>

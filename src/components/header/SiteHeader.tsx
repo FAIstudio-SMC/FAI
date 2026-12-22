@@ -33,8 +33,8 @@ export function SiteHeader() {
     let lastY = window.scrollY;
     let frame = 0;
 
-    // Where each chapter begins (in scroll positions).
-    const sections = navItems.map((item) => document.querySelector<HTMLElement>(item.href));
+    // Where each chapter begins (in scroll positions); a chapter may begin before the place its link leads to.
+    const sections = navItems.map((item) => document.querySelector<HTMLElement>("from" in item ? item.from : item.href));
     let anchors: number[] = [];
     let current = -2;
 

@@ -17,7 +17,7 @@ export function StudioStatement() {
     <section id="studio" className={styles.section} aria-labelledby="studio-title">
       <div className={styles.spread}>
         <div className={styles.copy}>
-          {/* <ChapterLabel index={studio.index} label={studio.label} className={styles.label} /> */}
+          {/* <ChapterLabel label={studio.label} className={styles.label} /> */}
           {/* (The short rule that stood above the statement was removed by the owner, 2026-12-12.) */}
           <h2 id="studio-title" className={cx(styles.statement, "type-display-l")} data-studio-heading
             aria-label={studio.statementLines.join(" ") + " Design"}>

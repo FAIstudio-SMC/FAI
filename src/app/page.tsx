@@ -6,7 +6,7 @@ import { OpeningSequence } from "@/components/intro/OpeningSequence";
 import { ScrollChoreography } from "@/components/motion/ScrollChoreography";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { ArchitectureShowcase } from "@/components/sections/ArchitectureShowcase";
-import { Consultation } from "@/components/sections/Consultation";
+import { Invitation } from "@/components/sections/contact/Invitation";
 import { InHand } from "@/components/sections/interiors/InHand";
 import { ObjectsToKeep } from "@/components/sections/objects/ObjectsToKeep";
 import { StudioStatement } from "@/components/sections/StudioStatement";
@@ -29,9 +29,11 @@ export default function Home() {
         <InHand />
         {/* Objects to keep: two pieces met alone, then four from the collection sideways, then the way in. */}
         <ObjectsToKeep />
-        <Consultation />
+        {/* Contact: a whole screen, "Let’s make it yours.", where "it" opens into a window that keeps turning; one way in. The page rests on it. */}
+        <Invitation />
       </main>
-      <SiteFooter />
+      {/* The contact chapter just above invites; the footer signs off with the studio's own line. */}
+      <SiteFooter closing="signature" />
       <ScrollChoreography />
       {/* Lenis: decided after measured evaluation (see docs/DESIGN.md, V2). */}
       <SmoothScroll enabledByDefault />

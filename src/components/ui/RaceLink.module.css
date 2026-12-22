@@ -1,0 +1,128 @@
+/*
+ * Each chevron sits in a runner. Pointed at: the runner dashes right as the chevron fades; once it is
+ * out of sight the chevron itself steps back behind the start. Let go: the runner jumps home at once
+ * (unseen) and the chevron glides in from behind the start, so the chevrons always travel rightwards.
+ */
+.link {
+  --dash: 1.15em; /* how far they race */
+  --back: 0.75em; /* how far behind the start they return from */
+  display: inline-flex;
+  align-items: center;
+  gap: 0.95em;
+  padding-block: 0.9em; /* a comfortable target, without a frame */
+  font-family: var(--font-sans);
+  font-size: clamp(11.5px, 0.25vw + 8.5px, 12.5px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--c-champagne); /* the logo's gold */
+  text-decoration: none;
+}
+
+.chevrons {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2em;
+}
+
+.run {
+  display: block;
+  /* Let go: home at once (the chevron is out of sight). */
+  transition: transform 0s;
+}
+
+.chevron {
+  display: block;
+  width: 0.42em;
+  height: 0.72em;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  /* Let go: in from behind the start, the front chevron first. */
+  transition:
+    transform 0.62s var(--ease-out) var(--in-delay, 0s),
+    opacity 0.45s ease var(--in-delay, 0s);
+}
+
+.run[data-chevron="0"] {
+  --in-delay: 0.08s;
+  --out-delay: 0.06s;
+}
+
+.run[data-chevron="1"] {
+  --in-delay: 0s;
+  --out-delay: 0s;
+}
+
+/* The words, twice in one cell: the second waits below and turns over into place. */
+.roll {
+  display: grid;
+  overflow: hidden;
+  padding-block: 0.3em 0.15em;
+  margin-block: -0.3em -0.15em;
+}
+
+.face {
+  grid-area: 1 / 1;
+  transition:
+    transform 0.75s var(--ease-out),
+    opacity 0.5s ease;
+}
+
+.face + .face {
+  transform: translateY(110%);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .link:is(:hover, :focus-visible) .run {
+    transform: translateX(var(--dash));
+    /* Accelerating: a dash, not a drift; the back chevron a beat behind the front. */
+    transition: transform 0.42s cubic-bezier(0.5, 0, 0.75, 0) var(--out-delay);
+  }
+
+  .link:is(:hover, :focus-visible) .chevron {
+    opacity: 0;
+    /* Out of sight, it waits behind the start (the runner, when let go, jumps home under it). */
+    transform: translateX(calc(-1 * var(--back)));
+    transition:
+      opacity 0.3s ease-in calc(var(--out-delay) + 0.08s),
+      transform 0s calc(var(--out-delay) + 0.45s);
+  }
+
+  .link:is(:hover, :focus-visible) .face:first-child {
+    transform: translateY(-120%);
+    opacity: 0;
+  }
+
+  .link:is(:hover, :focus-visible) .face + .face {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* Without motion: the chevrons simply dim. */
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
+
+  .link:is(:hover, :focus-visible) .chevron {
+    opacity: 0.4;
+  }
+}
+
+/*
+ * Waiting to arrive: a chapter may hold the chevrons back (data-await, set by its script) until its
+ * own moment; released, they glide in from behind the start, exactly as after a hover.
+ */
+.link[data-await] .chevron {
+  opacity: 0;
+  transform: translateX(calc(-1 * var(--back)));
+  transition: none;
+}

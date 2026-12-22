@@ -442,6 +442,8 @@ test.describe("footer curtain", () => {
       const top = footer.getBoundingClientRect().top + scrollY;
       return { start: top - innerHeight, end: top - Math.max(0, innerHeight - footer.offsetHeight) };
     });
+    // Held, as when dragging the scrollbar: let go, the page would settle on the chapter or the footer.
+    await page.evaluate(() => window.dispatchEvent(new PointerEvent("pointerdown")));
     const go = async (y: number) => {
       await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
       await page.waitForTimeout(200);
@@ -454,6 +456,35 @@ test.describe("footer curtain", () => {
       expect(s.below).toBe("contact");
       expect((s.title - rest.title) / (s.edge - rest.edge)).toBeCloseTo(0.5, 1);
     }
+  });
+
+  test("a hard scroll comes to rest on the contact chapter, a whole screen; the next one uncovers the footer", async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 641 });
+    await page.goto("/");
+    await waitForIntroToSettle(page);
+    const tops = () =>
+      page.evaluate(() => ["consultation", "contact"].map((id) => Math.round(document.getElementById(id)!.getBoundingClientRect().top)));
+    for (let i = 0; i < 5; i++) {
+      await page.evaluate(() => {
+        const top = document.getElementById("consultation")!.getBoundingClientRect().top + scrollY;
+        window.scrollTo({ top: top - 900, behavior: "instant" });
+      });
+      await page.waitForTimeout(200);
+    }
+    // Jumped over, Line House's 3D scene warms up now rather than on the way: let it finish.
+    await page.waitForTimeout(3500);
+    await page.mouse.move(683, 320);
+    // Sent from inside the page: step by step from here, a recorded run stretches a flick into a long scroll.
+    await page.evaluate(async () => {
+      for (let i = 0; i < 24; i++) {
+        document.elementFromPoint(683, 320)!.dispatchEvent(new WheelEvent("wheel", { deltaY: 120, bubbles: true, cancelable: true }));
+        await new Promise((r) => setTimeout(r, 16));
+      }
+    });
+    await page.waitForTimeout(3000);
+    expect((await tops()).map(Math.abs)).toEqual([0, 641]);
+    await page.mouse.wheel(0, 120);
+    await expect.poll(async () => Math.abs((await tops())[1]), { timeout: 5000 }).toBe(0);
   });
 
   test("keyboard focus entering a half-revealed footer is never hidden", async ({ page }) => {

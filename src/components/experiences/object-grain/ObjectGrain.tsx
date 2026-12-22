@@ -124,7 +124,7 @@ export function ObjectGrain() {
         ))}
 
         <div ref={stageRef} className={styles.stage}>
-          <ChapterLabel index={objectGrain.index} label={objectGrain.label} className={styles.chapter} />
+          <ChapterLabel label={objectGrain.label} className={styles.chapter} />
 
           <header className={styles.cover} data-og-cover>
             <h2 id="object-grain-title" className={cx(styles.title, "type-display-xl")}>

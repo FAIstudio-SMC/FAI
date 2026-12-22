@@ -271,6 +271,9 @@ export const board = {
 
 export const sampleKey = (room: Room, id: string) => `${room.key}:${id}`;
 
+/** Where the samples a visitor keeps are remembered for the rest of their visit (this tab only). */
+export const keptKey = "fai:kept";
+
 export function sampleOf(key: string) {
   const [roomKey, id] = key.split(":");
   const room = rooms.find((r) => r.key === roomKey)!;

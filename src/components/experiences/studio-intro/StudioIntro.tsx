@@ -104,7 +104,7 @@ export function StudioIntro() {
           <canvas ref={canvasRef} className={styles.canvas} aria-hidden="true" />
 
           <div className={styles.head}>
-            <ChapterLabel index={studioIntro.index} label={studioIntro.label} className={styles.chapter} />
+            <ChapterLabel label={studioIntro.label} className={styles.chapter} />
             {/* The hour of the light on the wall (decorative; shown with the light only). */}
             <p className={styles.clock} aria-hidden="true">
               <span ref={timeRef} className={styles.time}>

@@ -15,7 +15,6 @@ import styles from "./ObjectsToKeep.module.css";
 /** The staged version: a wide, landscape screen with motion (else the plates follow each other, and the row is swiped). */
 const PLAY = `(min-width: 900px) and (orientation: landscape) and ${FULL_MOTION}`;
 
-const pad = (n: number) => String(n).padStart(2, "0");
 
 /*
  * Objects to keep — the furniture chapter.
@@ -150,7 +149,7 @@ export function ObjectsToKeep() {
   return (
     <section ref={root} id="furniture" className={styles.section} aria-labelledby="furniture-title">
       <div className={styles.head}>
-        <ChapterLabel index={furniture.index} label={furniture.label} className={styles.chapter} />
+        <ChapterLabel label={furniture.label} className={styles.chapter} />
         <h2 id="furniture-title" className={styles.title} data-reveal="lines">
           {furniture.title}
         </h2>
@@ -177,7 +176,6 @@ export function ObjectsToKeep() {
                 <Image src={p.photo.src} alt={p.photo.alt} sizes="(min-width: 900px) 46vw, 92vw" />
               </figure>
               <div className={styles.card} data-card>
-                <p className={styles.no}>{pad(i + 1)}</p>
                 <h3 className={styles.name}>{p.name}</h3>
                 <p className="type-small">{p.material}</p>
                 <p className={cx(styles.made, "type-label")}>{objects.made}</p>
@@ -210,7 +208,7 @@ export function ObjectsToKeep() {
                   </div>
                   <div className={styles.caption} data-caption>
                     <p className={styles.pieceName}>
-                      <span className={styles.no}>{pad(specimens.length + i + 1)}</span> {piece.name}
+                      {piece.name}
                     </p>
                     <p className="type-small">{piece.material}</p>
                     <a className={cx(styles.link, "type-label")} href={objects.enquireHref}>

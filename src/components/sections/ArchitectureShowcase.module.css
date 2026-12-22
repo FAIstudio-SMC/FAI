@@ -431,9 +431,9 @@
   color: rgb(245 241 233 / 0.8);
 }
 
-/* "Begin a project" (components/ui/FramedCta), standing on the ground line beside the sheet. */
+/* "Begin a project" (components/ui/RaceLink), standing on the ground line beside the sheet. */
 .cta {
-  margin-top: clamp(28px, 4.4svh, 44px);
+  margin-top: clamp(16px, 3svh, 32px);
 }
 
 /* ———————————————————————— a wide screen: the whole wall ———————————————————————— */

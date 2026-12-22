@@ -9,7 +9,8 @@ export const navItems = [
   { label: "Architecture", href: "#architecture" },
   { label: "Interiors", href: "#interiors" },
   { label: "Furniture", href: "#furniture" },
-  { label: "Contact", href: "#contact" },
+  // Contact leads to the studio's details (the footer); its chapter begins with the invitation above them.
+  { label: "Contact", href: "#contact", from: "#consultation" },
 ] as const;
 
 export const hero = {
@@ -17,7 +18,6 @@ export const hero = {
 };
 
 export const studio = {
-  index: "01",
   label: "Studio",
   statementLines: ["High-End", "Interiors &", "Exteriors"],
   body: "From the first line to the final crafted detail, FAI creates spaces that feel entirely your own.",
@@ -31,7 +31,6 @@ export const studio = {
 // Architecture: see content/architecture-projects.ts (the chapter and its houses, 2026-12-13).
 
 export const interiors = {
-  index: "03",
   label: "Interiors",
   title: "Interiors",
   lead: "Rooms composed around the way they are lived in.",
@@ -45,7 +44,6 @@ export const interiors = {
 };
 
 export const furniture = {
-  index: "04",
   label: "Furniture",
   title: "Objects to keep",
   intro: "A curated collection chosen for craft, proportion and patience with time. Each piece can be specified within our interiors or ordered on its own.",
@@ -58,18 +56,7 @@ export const furniture = {
   ] as const,
 };
 
-export const consultation = {
-  index: "05",
-  label: "Consultation",
-  title: "Begin with a conversation.",
-  lead: "Every commission starts with a consultation — on site, in the studio or by video call. We listen, look and measure before we draw.",
-  steps: [
-    { n: "01", title: "Consultation", text: "We walk the site or the rooms with you and agree on what the project truly needs." },
-    { n: "02", title: "Concept", text: "Plans, materials and furniture are developed together as a single proposal." },
-    { n: "03", title: "Delivery", text: "We coordinate builders, makers and installers until the final object is in place." },
-  ],
-  link: { label: "Arrange a consultation", href: "#contact" },
-};
+// The contact chapter's copy: see content/contact.ts (2026-12-22).
 
 export const footer = {
   // Non-breaking space keeps "a room" together on the second line.

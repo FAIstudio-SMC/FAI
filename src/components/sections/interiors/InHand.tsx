@@ -5,8 +5,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from "react";
 
 import { ArrowLink } from "@/components/ui/ArrowLink";
-import { ChapterLabel } from "@/components/ui/ChapterLabel";
-import { board, materialAt, rooms, sampleKey, sampleOf, swatch } from "@/content/interiors";
+import { board, keptKey, materialAt, rooms, sampleKey, sampleOf, swatch } from "@/content/interiors";
 import type { Material, Pt, Room } from "@/content/interiors";
 import { interiors } from "@/content/site";
 import { cx } from "@/lib/cx";
@@ -538,6 +537,15 @@ export function InHand() {
   }, [kept]);
   const told = kept.length >= HOLD ? board.all : kept.length ? board.begun : board.walked;
 
+  // What was kept is remembered for the rest of the visit (this tab only), for the contact letter.
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(keptKey, JSON.stringify(kept));
+    } catch {
+      /* storage refused: the letter falls back to the rooms' own samples */
+    }
+  }, [kept]);
+
   // The samples are laid on the board as it comes into view (each time it does).
   useEffect(() => {
     const list = boardRef.current;
@@ -649,7 +657,6 @@ export function InHand() {
   return (
     <section ref={sectionRef} id="interiors" className={styles.section} aria-labelledby="interiors-title">
       <div className={styles.head}>
-        <ChapterLabel index={interiors.index} label={interiors.label} className={styles.chapter} />
         <h2 id="interiors-title" className={styles.title} data-reveal="lines">
           {interiors.title}
         </h2>

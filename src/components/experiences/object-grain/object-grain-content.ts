@@ -65,7 +65,6 @@ const [chairLeatherWords, chairLegWords] = split(chair.material);
 const [sofaVelvetWords, sofaPipingWords] = split(sofa.material);
 
 export const objectGrain = {
-  index: furniture.index,
   label: furniture.label,
   title: "Object & Grain",
   intro: furniture.intro,

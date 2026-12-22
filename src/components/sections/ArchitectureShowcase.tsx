@@ -4,7 +4,7 @@ import type { CSSProperties } from "react";
 import { ThresholdGlyph } from "@/components/ui/ThresholdGlyph";
 import { architectureChapter as c, architectureProjects as projects } from "@/content/architecture-projects";
 import { photos } from "@/content/photos";
-import { FramedCta } from "@/components/ui/FramedCta";
+import { RaceLink } from "@/components/ui/RaceLink";
 import { pageHref } from "@/lib/base-path";
 import { cx } from "@/lib/cx";
 
@@ -138,7 +138,7 @@ export function ArchitectureShowcase() {
             <span>{c.close.title[0]}</span> <span>{c.close.title[1]}</span>
           </h3>
           <p className={cx(styles.askBody, "type-body")}>{c.close.body}</p>
-          <FramedCta href={c.close.link.href} label={c.close.link.label} className={styles.cta} />
+          <RaceLink href={c.close.link.href} label={c.close.link.label} className={styles.cta} />
         </div>
       </div>
 
