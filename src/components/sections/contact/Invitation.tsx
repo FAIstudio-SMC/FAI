@@ -8,6 +8,7 @@ import { contact } from "@/content/contact";
 import { cx } from "@/lib/cx";
 import { FULL_MOTION, gsap, prefersReducedMotion, ScrollTrigger } from "@/lib/gsap";
 import { settleScroll } from "@/lib/scroll-settle";
+import { getSmoothScroll } from "@/lib/smooth-scroll";
 
 import styles from "./Invitation.module.css";
 
@@ -21,6 +22,9 @@ import styles from "./Invitation.module.css";
  * own: the header's and the buttons' words roll the same way). Pointed at, it rests; tapped, it turns.
  * The few words and the way in come last, under "yours.", ending level with the window's foot.
  *
+ * It happens each time the screen comes into view, from above or from the footer. Scrolling back up,
+ * the window closes onto its baseline and "it" is a word again; turn back, and it reopens.
+ *
  * The page comes to rest on it: a scroll that would run on past is caught here once, and the next one
  * lifts the whole screen off the footer (the shared settle). A touch screen, where a flick cannot be
  * caught, holds the scene for a little of the scroll instead (CSS).
@@ -29,6 +33,8 @@ import styles from "./Invitation.module.css";
 
 /** After the sentence starts to rise, "it" opens (ms). */
 const BECOME = 1100;
+/** Heading back up by this much of the screen, it closes again (past the settle's own reach, 0.1). */
+const LEAVING = 0.12;
 /** How much longer it waits, at most, for its first picture to load (ms). */
 const PATIENCE = 2500;
 /** After it starts to open, the chevrons of the way in arrive (ms). */
@@ -52,6 +58,8 @@ export function Invitation() {
   const inView = useRef(false);
   const held = useRef(false);
   const opened = useRef(false);
+  /** This time in view: counted, so a wait begun on an earlier one opens nothing. */
+  const visit = useRef(0);
   const timer = useRef<number | undefined>(undefined);
   const arrival = useRef<number[]>([]);
 
@@ -73,6 +81,7 @@ export function Invitation() {
     if (opened.current || !section) return;
     opened.current = true;
     section.dataset.open = "";
+    section.dataset.told = "";
     arrival.current.push(
       window.setTimeout(() => {
         const way = section.querySelector<HTMLElement>("[data-way]");
@@ -80,6 +89,48 @@ export function Invitation() {
       }, ARRIVE),
     );
     schedule(ROLL + REST);
+  };
+
+  /** The window closes onto the word. The few words and the way in stay: the screen may come to rest here. */
+  const close = () => {
+    const section = root.current;
+    if (!section) return;
+    visit.current++;
+    opened.current = false;
+    held.current = false;
+    pause();
+    delete section.dataset.open;
+    section.dataset.told = "";
+  };
+
+  /** Out of sight: everything is put back, for the next time it comes into view. */
+  const reset = () => {
+    const section = root.current;
+    if (!section || !("in" in section.dataset)) return;
+    close();
+    arrival.current.splice(0).forEach((t) => window.clearTimeout(t));
+    delete section.dataset.in;
+    delete section.dataset.told;
+    const way = section.querySelector<HTMLElement>("[data-way]");
+    if (way) way.dataset.await = "";
+  };
+
+  /** Into view: the sentence rises, and then "it" opens. */
+  const arrive = () => {
+    const section = root.current;
+    if (!section || "in" in section.dataset) return;
+    section.dataset.in = "";
+    const now = ++visit.current;
+    const openNow = () => {
+      if (visit.current === now) open();
+    };
+    // Never onto an empty window: a slow first picture is waited for, a little.
+    const first = section.querySelector("img");
+    const ready = first ? first.decode().catch(() => {}) : Promise.resolve();
+    arrival.current.push(
+      window.setTimeout(() => void ready.then(openNow), BECOME),
+      window.setTimeout(openNow, BECOME + PATIENCE),
+    );
   };
 
   const turnNow = () => {
@@ -102,29 +153,15 @@ export function Invitation() {
       if (way) way.dataset.await = "";
     }
 
-    let arrived = false;
     const io = new IntersectionObserver(
       ([entry]) => {
         inView.current = entry.isIntersecting;
         if (!entry.isIntersecting) return pause();
-        if (!arrived) {
-          arrived = true;
-          section.dataset.in = "";
-          if (!still) {
-            // Never onto an empty window: a slow first picture is waited for, a little.
-            const first = section.querySelector("img");
-            const ready = first ? first.decode().catch(() => {}) : Promise.resolve();
-            arrival.current.push(
-              window.setTimeout(() => void ready.then(open), BECOME),
-              window.setTimeout(open, BECOME + PATIENCE),
-            );
-            return;
-          }
-        }
+        if (!still) arrive();
         schedule(REST);
       },
       // Once the sentence is well inside the screen (a margin, not a ratio: robust on short screens).
-      { rootMargin: "0px 0px -22% 0px" },
+      { rootMargin: "-14% 0px -22% 0px" },
     );
     io.observe(heading);
 
@@ -161,6 +198,17 @@ export function Invitation() {
           at.leave = Math.max(at.arrive, bottom + window.scrollY - at.screen);
           at.end = Math.min(ScrollTrigger.maxScroll(window), at.leave + at.screen);
         },
+        onUpdate: (self) => {
+          const y = self.scroll();
+          const below = (at.arrive - y) / at.screen; // how far down the screen the scene still stands
+          if (below > 0.998 || y > at.leave + at.screen - 2) return reset();
+          if (!("in" in section.dataset)) return;
+          if (self.direction < 0) {
+            // Where the scroll is going, when that is known: it closes as the visitor sets off.
+            const going = (at.arrive - (getSmoothScroll()?.targetScroll ?? y)) / at.screen;
+            if (below > 0.01 && going > LEAVING && (opened.current || !("told" in section.dataset))) close();
+          } else if (!opened.current && "told" in section.dataset && below < 0.6) open();
+        },
       });
       // Where the scene stands when come back to from the footer: inside a touch screen's hold, clear of
       // its end (a phone's own bars change the screen's height).
@@ -192,6 +240,8 @@ export function Invitation() {
       };
     });
     return () => mm.revert();
+    // As above: only refs are read.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const at = (i: number) => (i === shown ? "on" : i === gone ? "above" : "below");

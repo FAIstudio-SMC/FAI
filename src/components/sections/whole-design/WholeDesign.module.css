@@ -185,9 +185,17 @@
 }
 
 .plan {
+  /* The drawing keeps its own ink as the chapter turns espresso, so nothing of that change is passed
+     on to it: its several hundred parts would otherwise be restyled on every frame of it. */
+  --wash: 0;
+  --wd-ground: var(--wd-sheet);
+  --wd-ink: var(--c-ink);
+  --wd-label: var(--c-bronze-ink);
+  --wd-line: transparent;
   position: relative;
   width: min(100%, 56rem);
   margin: 0;
+  color: var(--c-ink);
 }
 
 /*
@@ -213,8 +221,7 @@
   text-transform: uppercase;
 }
 
-/* Each line in its own mask, risen into by the score (clipped above and below only, so its
-   letters can stand wide as they arrive); the second set in. */
+/* Each line in its own mask, risen into by the score; the second set in. */
 .spreadLine {
   display: block;
   overflow-x: visible;
@@ -227,10 +234,9 @@
   padding-inline-start: 1.25em;
 }
 
-/* --track: the extra spacing (em) the score closes up as the line rises. */
 .spreadLine > span {
   display: block;
-  letter-spacing: calc(var(--track, 0) * 1em - 0.014em);
+  letter-spacing: -0.014em;
 }
 
 /* The note: "One studio · One team · Start to finish", a size up from the site's labels so it is
@@ -379,8 +385,19 @@
   max-width: min(31rem, 44vw);
 }
 
-/* The headline's width is the column's, not its own: its tracking, closing up as it arrives,
-   would otherwise move the column. */
+/* The spread's parts keep a layer of their own, so they move without being redrawn (and their
+   lettering does not change as a movement starts or ends). The plan has one only while it moves:
+   at rest it is drawn at its own size, sharp. */
+.section[data-motion] .spreadLine > span,
+.section[data-motion] .spread > :not(.spreadTitle) {
+  will-change: transform, opacity;
+}
+
+.section[data-motion] .plan[data-moving] {
+  will-change: transform;
+}
+
+/* The headline's width is the column's, not its own. */
 .section[data-motion] .spreadTitle {
   contain: inline-size;
 }

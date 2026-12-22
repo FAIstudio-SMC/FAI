@@ -5,7 +5,7 @@ import { memo, useEffect, useRef, useState } from "react";
 import { RaceLink } from "@/components/ui/RaceLink";
 import { withBase } from "@/lib/base-path";
 import { cx } from "@/lib/cx";
-import { FULL_MOTION, gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { CustomEase, FULL_MOTION, gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { holdHeader, restRule, settleScroll } from "@/lib/scroll-settle";
 
 import { FloorPlan, FLOOD_FULL, PLAN_CENTRE, PLAN_ENTRY } from "./FloorPlan";
@@ -25,24 +25,27 @@ import { wholeDesign as c } from "./whole-design-content";
  *         room outward from the front door, then the rooms' names
  *    3–4  colour: the names step back and the illustrative render floods the plan from the front
  *         door outward, a widening circle with a soft edge, every material in its light
- * 4–4.55 the spread, at twice the score's pace (one scroll brings it in briskly): the drawing board is put away (the rulers draw back into their middles, the
- *         corner crosses turn away, the border fades) and the page is left; the plan settles to
- *         one side (above, on a narrow or upright screen) as a picture on an editorial spread, and
- *         the studio's promise is set beside it: the headline converging line by line (each
- *         rising into place as its letters close up, as the walls converged), its note, the
- *         text, the way on
+ * 4–4.55 the spread, in its own time once the scroll sets it off (and back, on the way up): the
+ *         drawing board is put away (the rulers draw back into their middles, the corner crosses
+ *         turn away, the border fades), the plan slides to one side (above, on a narrow or upright
+ *         screen) as a picture on an editorial spread, and in the same movement the studio's
+ *         promise is set beside it: the headline, rising line by line, its note, the text, the way on
  *         The spread holds there. A quick flick is caught there and eased to rest (a soft stop,
- *         once on each way through), so the promise and the way on are seen; the next scroll moves on
+ *         once on each way through), so the promise and the way on are seen; the next scroll, one
+ *         notch or many, carries the page on to the chapter below
  *
  * Each screen comes to rest on a whole moment (the shared settle finishes what the scroll starts).
  * Reduced motion, or no script: the phrases, the rendered plan and the spread, on the page.
  */
 const END = 4.55;
-/** The spread's beat plays at this share of the score's length (from 4 to just before END), so the
- *  step to it is short: a single wheel notch commits to it, and the settle brings it in briskly. */
-const PACE = 0.5;
+/** Scrolled this far (in screens) towards the spread, or back from it, it plays. */
+const SET_OFF = 0.06;
+/** The render has flooded the plan by here: the spread waits for it, however fast the scroll. */
+const FLOODED = 3.7;
 const RESTS = [-1, 0, 1, 2, 3, 4, END];
 const COMMIT = 0.1;
+/** From the spread to the chapter below (over a screen of scroll), less: any one notch goes on. */
+const COMMIT_ON = 0.05;
 /** The sheet rises at this fraction of the scroll's speed while it is uncovered (the footer's). */
 const RISE = 0.5;
 /** The walls start this many times farther from the plan's centre than they end. */
@@ -53,8 +56,6 @@ const TEXT_BELOW = "(max-width: 899px), (max-aspect-ratio: 11/10)";
 const PLAN_MARGIN = 28;
 /** On the spread the plan stands no taller than this share of the screen, so the page can breathe. */
 const PLAN_HEIGHT = 0.8;
-/** The headline's letters start this much wider apart (em) and close up as each line rises. */
-const TRACK_FROM = 0.16;
 /** The illustrative render (scripts/whole-design/render_plan.py) at two widths (px): the larger
  *  only where the plan shows wider, in device pixels, than the smaller can fill. */
 const RENDERS = [
@@ -126,6 +127,7 @@ export function WholeDesign() {
         const taupe = css.getPropertyValue("--c-taupe").trim() || "#6b6358";
         const phrases = q("[data-phrase]");
         const captions = q("[data-caption]");
+        const captionBlock = one("[data-captions]");
         const walls = one<SVGGElement>('[data-layer="walls"]');
         const pieces = q<SVGGElement>("[data-piece]");
         const wallLines = q<SVGGElement>("[data-piece] > g:first-child");
@@ -141,8 +143,7 @@ export function WholeDesign() {
         const rulesDown = q('[data-side="left"], [data-side="right"]');
         const crosses = q("[data-corner]");
         const titleLines = q("[data-title-line]");
-        const [spreadText, spreadLink] = ["text", "link"].map((k) => one(`[data-spread-${k}]`));
-        const noteParts = q("[data-note-part]");
+        const spreadBlocks = q("[data-spread-note], [data-spread-text], [data-spread-link]");
         const point = (el: Element) => (el.getAttribute("data-at") ?? "0 0").split(" ").map(Number);
         const [cx0, cy0] = PLAN_CENTRE;
         const [ex, ey] = PLAN_ENTRY;
@@ -234,59 +235,115 @@ export function WholeDesign() {
         if (flood) tl.fromTo(flood, { attr: { r: 1 } }, { attr: { r: FLOOD_FULL }, duration: 0.6, ease: "power2.inOut" }, at(3.08));
         tl.fromTo(captions[2], { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.2 }, at(3.66));
 
-        // V. The spread. The board is put away: the rulers draw back into their middles, the
-        // crosses turn away and the border fades, as the plan settles to one side (one progress
-        // value places it from the live geometry, so a resize never leaves it astray).
+        // V. The spread, in its own time: one movement, about a second and a quarter long. The plan
+        // slides to its side (one progress value places it, from the geometry measured at each
+        // refresh); the board is put away beneath it; the words are set in the room it leaves. Only
+        // positions and opacities change, each on a layer of its own (CSS): nothing is laid out or
+        // redrawn as it moves.
         const settle = { p: 0 };
+        let to = arrange();
         const place = () => {
-          const to = arrange();
           const p = settle.p;
           gsap.set(plan, { x: p * to.x, y: p * to.y, scale: 1 + p * (to.s - 1) });
         };
-        place();
-        ScrollTrigger.addEventListener("refresh", place);
-        // (Played at PACE: its own timeline, placed at 4.)
-        const beat = gsap.timeline();
-        beat.to(captions[2], { autoAlpha: 0, duration: 0.14 }, 0.04);
-        beat.to(rulesAcross, { scaleX: 0, duration: 0.34, ease: "power2.inOut" }, 0.04);
-        beat.to(rulesDown, { scaleY: 0, duration: 0.34, ease: "power2.inOut" }, 0.04);
-        beat.to(crosses, { autoAlpha: 0, rotation: 45, duration: 0.24, ease: "power1.in" }, 0.1);
-        beat.to(frame, { autoAlpha: 0, duration: 0.26, ease: "power1.in" }, 0.16);
-        beat.fromTo(settle, { p: 0 }, { p: 1, duration: 0.56, ease: "power3.inOut", onUpdate: place }, 0.1);
-        // Then the words: the headline converges, line by line, rising into place as its letters
-        // close up; its note is set, a phrase at a time; the text is uncovered; the way on.
-        beat.fromTo(
-          titleLines,
-          { yPercent: 140, "--track": TRACK_FROM },
-          { yPercent: 0, "--track": 0, duration: 0.46, stagger: 0.075, ease: "expo.out" },
-          0.36,
-        );
-        beat.fromTo(noteParts, { autoAlpha: 0, x: -6 }, { autoAlpha: 1, x: 0, duration: 0.2, stagger: 0.06, ease: "power2.out" }, 0.6);
-        beat.fromTo(
-          spreadText,
-          { clipPath: "inset(0% 0% 100% 0%)", y: 10 },
-          { clipPath: "inset(0% 0% 0% 0%)", y: 0, duration: 0.34, ease: "power2.out" },
-          0.72,
-        );
-        beat.fromTo(spreadLink, { autoAlpha: 0, x: -6 }, { autoAlpha: 1, x: 0, duration: 0.2, ease: "power2.out" }, 0.84);
-        tl.add(beat.timeScale(1 / PACE), at(4));
+        const measure = () => {
+          to = arrange();
+          place();
+        };
+        measure();
+        ScrollTrigger.addEventListener("refresh", measure);
+        const slide = CustomEase.create("wdSlide", "M0,0 C0.34,0 0.12,1 1,1");
+        const board = [...rulesAcross, ...rulesDown, ...crosses, frame, captionBlock];
+        gsap.set(titleLines, { yPercent: 130 });
+        gsap.set(spreadBlocks, { autoAlpha: 0, y: 16 });
+        gsap.set([...rulesAcross, ...rulesDown], { clipPath: "inset(0% 0% 0% 0%)" });
+        // Each way is a movement of its own, from wherever things stand (so either may interrupt the other).
+        let beat: gsap.core.Timeline | null = null;
+        const movement = () => {
+          beat?.kill();
+          plan.toggleAttribute("data-moving", true);
+          beat = gsap.timeline({ onComplete: () => void plan.removeAttribute("data-moving") });
+          return beat;
+        };
+        const setOut = () => {
+          measure(); // (its lettering may have loaded since the last refresh)
+          const m = movement();
+          m.to(captionBlock, { autoAlpha: 0, duration: 0.25, ease: "power1.out" }, 0);
+          // (Covered from their ends, not squeezed: the ticks stand still.)
+          m.to(rulesAcross, { clipPath: "inset(0% 50% 0% 50%)", duration: 0.5, ease: "power2.inOut" }, 0);
+          m.to(rulesDown, { clipPath: "inset(50% 0% 50% 0%)", duration: 0.5, ease: "power2.inOut" }, 0);
+          m.to(crosses, { autoAlpha: 0, rotation: 45, duration: 0.35, ease: "power1.in" }, 0.1);
+          m.to(frame, { autoAlpha: 0, duration: 0.3, ease: "power1.inOut" }, 0.25);
+          m.to(settle, { p: 1, duration: 1.05, ease: slide, onUpdate: place }, 0);
+          m.to(titleLines, { yPercent: 0, duration: 0.9, stagger: 0.08, ease: "power3.out" }, 0.34);
+          m.to(spreadBlocks, { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.08, ease: "power2.out" }, 0.5);
+          return m;
+        };
+        // Back: the words go first, briefly; the plan slides home; the board is laid out round it again.
+        const putBack = () => {
+          const m = movement();
+          m.to(spreadBlocks, { autoAlpha: 0, y: 8, duration: 0.24, ease: "power1.in" }, 0);
+          m.set(spreadBlocks, { y: 16 }, 0.25);
+          m.to(titleLines, { yPercent: 130, duration: 0.34, stagger: 0.03, ease: "power2.in" }, 0);
+          m.to(settle, { p: 0, duration: 1.05, ease: slide, onUpdate: place }, 0.1);
+          m.to(frame, { autoAlpha: 1, duration: 0.35, ease: "power1.inOut" }, 0.45);
+          m.to([...rulesAcross, ...rulesDown], { clipPath: "inset(0% 0% 0% 0%)", duration: 0.5, ease: "power2.inOut" }, 0.5);
+          m.to(crosses, { autoAlpha: 1, rotation: 0, duration: 0.35, ease: "power1.out" }, 0.55);
+          m.to(captionBlock, { autoAlpha: 1, duration: 0.35, ease: "power1.out" }, 0.75);
+          return m;
+        };
+        // The score's own length runs on to the spread's rest (the scroll there is the step to it).
         tl.to({}, { duration: 0.001 }, at(END) - 0.001);
 
+        let spreadOut = false; // as the scroll has it
+        let shown = false; // as it stands, or is moving to
         const trigger = ScrollTrigger.create({
           trigger: track,
           start: "top bottom",
           end: "bottom bottom",
           scrub: 0.5,
           animation: tl,
+          onUpdate: (self) => cue(self),
+          onRefresh: (self) => cue(self, true),
         });
         const span = () => trigger.end - trigger.start;
+        const toScore = (y: number) => -1 + ((y - trigger.start) / span()) * (END + 1);
+        const toScroll = (t: number) => trigger.start + ((t + 1) / (END + 1)) * span();
+        /** Sets the spread off, or takes it back, as the scroll passes; `atOnce`: arriving from elsewhere. */
+        function cue(self: ScrollTrigger, atOnce = false) {
+          const t = -1 + ((self.scroll() - self.start) / (self.end - self.start)) * (END + 1);
+          if (t >= END - 0.01) spreadOut = true;
+          else if (t <= 4.01) spreadOut = false;
+          else if (self.direction > 0 && t > 4 + SET_OFF) spreadOut = true;
+          else if (self.direction < 0 && t < END - SET_OFF) spreadOut = false;
+          // Out of sight (a jump past it, or a page opened further down): as it would be found.
+          const away = atOnce || t > END + 1.2 || t < 2.5;
+          if (shown === spreadOut && !away) return;
+          // However fast the scroll, the render floods the plan first.
+          if (!away && spreadOut && tl.time() < at(FLOODED)) return;
+          if (shown !== spreadOut) {
+            shown = spreadOut;
+            if (spreadOut) setOut();
+            else putBack().timeScale(t < FLOODED ? 1.8 : 1);
+          }
+          if (away) beat?.progress(1);
+        }
+        tl.eventCallback("onUpdate", () => cue(trigger));
+        cue(trigger, true);
+
+        // The chapter below, at the top of the screen (px): the rest after the spread.
+        const nextChapter = () => trigger.end + window.innerHeight + root.getBoundingClientRect().bottom - track.getBoundingClientRect().bottom;
+        const rest = restRule(RESTS, COMMIT);
         const stopSettling = settleScroll({
           trigger,
-          range: () => [trigger.start, trigger.end],
-          toScore: (y) => -1 + ((y - trigger.start) / span()) * (END + 1),
-          toScroll: (t) => trigger.start + ((t + 1) / (END + 1)) * span(),
-          target: restRule(RESTS, COMMIT),
+          range: () => [trigger.start, nextChapter()],
+          toScore,
+          toScroll,
+          target: (t, direction) => (t > END + 1e-3 ? restRule([END, toScore(nextChapter())], COMMIT_ON) : rest)(t, direction),
           stop: END,
+          dwell: true,
+          arriving: () => (shown && beat ? Math.min(1, beat.time() / 1.1) : 0),
+          onward: nextChapter,
         });
         // The site header steps aside from the curtain to the last rest.
         const hold = ScrollTrigger.create({
@@ -297,8 +354,10 @@ export function WholeDesign() {
         });
 
         return () => {
-          ScrollTrigger.removeEventListener("refresh", place);
-          gsap.set(plan, { clearProps: "transform" });
+          ScrollTrigger.removeEventListener("refresh", measure);
+          plan.removeAttribute("data-moving");
+          beat?.kill();
+          gsap.set([plan, ...titleLines, ...spreadBlocks, ...board], { clearProps: "all" });
           spread.style.removeProperty("left");
           stopSettling();
           hold.kill();
@@ -345,7 +404,7 @@ export function WholeDesign() {
               <Plan label={c.planLabel} render={render} />
             </figure>
 
-            <div className={styles.captions}>
+            <div className={styles.captions} data-captions>
               {c.captions.map((k, i) => (
                 <p key={k.text} className={styles.caption} data-caption data-same={c.captions[i - 1]?.label === k.label || undefined}>
                   <span className={cx(styles.captionLabel, "type-label")}>{k.label}</span>
@@ -363,9 +422,9 @@ export function WholeDesign() {
                   </span>
                 ))}
               </h3>
-              <p className={cx(styles.spreadNote, "type-label")}>
+              <p className={cx(styles.spreadNote, "type-label")} data-spread-note>
                 {sp.note.split(" · ").map((part, i) => (
-                  <span key={part} data-note-part>
+                  <span key={part}>
                     {i > 0 && (
                       <span className={styles.noteDot} aria-hidden="true">
                         ·

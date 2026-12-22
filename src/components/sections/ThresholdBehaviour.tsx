@@ -14,8 +14,8 @@ type Return = { door: number; top: number; left: number };
  * - on a wide screen, pointing at (or focusing) an opening puts that house's own line in the
  *   introduction's place;
  * - on a phone, the row's whereabouts follows the swipe;
- * - the close's line is drawn, the pencil at its tip, each time it comes into view, and taken back
- *   when the visitor scrolls up past it (drawn and still with reduced motion);
+ * - the close's line is drawn, the pencil at its tip, each time its sheet comes into view on the way
+ *   down, and taken back as soon as the visitor heads up again (drawn and still with reduced motion);
  * - the opening you step through, alone, is named for the view transition into its story (so it
  *   carries across, and the others do not linger over the new page);
  * - coming Back from a story, the wall is where the visitor left it: the same opening at the same
@@ -154,9 +154,11 @@ export function ThresholdBehaviour() {
       });
     }
 
-    // The close: the line drawn each time it comes into view (in its own time, not the scroll's),
-    // the pencil riding its tip to rest where the markup sets it, the dotted rest of the line after.
-    // Scrolling back up past it takes the drawing back.
+    // The close: the line is drawn each time the sheet comes into view, the pencil riding its tip to rest
+    // where the markup sets it, the dotted rest of the line after. Heading back up takes it back while
+    // the sheet still stands on screen (from below, it is found drawn, and taken back from there).
+    // It runs in its own time, both ways (stop scrolling halfway and it still completes), hurrying only
+    // a little when the page is well ahead of it.
     const sheet = close?.querySelector<HTMLElement>("[data-sheet]");
     const line = close?.querySelector<SVGPathElement>("[data-line]");
     const pencil = close?.querySelector<SVGGElement>("[data-pencil]");
@@ -165,28 +167,66 @@ export function ThresholdBehaviour() {
       const rest = pencil.getAttribute("transform") ?? "";
       const mm = gsap.matchMedia();
       mm.add(FULL_MOTION, () => {
+        const DRAW = 2.2; // s, at its own pace
+        const TAKE_BACK = 1.8;
+        const KEEP_UP = 1; // s, how closely it follows a page that is ahead of it (more: looser)
+        const FROM = 0.2; // how much of the sheet shows before the pencil sets off
+        const CLEAR = 0.4; // taken back once the sheet's foot is this near the foot of the screen (of its height)
+        const TURN = 12; // px back up that count as heading up, not a finger's tremble
         const length = line.getTotalLength();
-        const tip = { at: 0 };
-        // One value draws both: the line up to the tip (its dash, on a path length of 1), and the pencil there.
+        // Soft at both ends, but never so slow that setting off (either way) goes unseen.
+        const sine = gsap.parseEase("sine.inOut");
+        const ease = (t: number) => (t + sine(t)) / 2;
+        const span = (t: number, a: number, b: number) => Math.min(1, Math.max(0, (t - a) / (b - a)));
+        let drawn = 0; // 0 a blank sheet … 1 complete
+        let to = 0;
+        let page = 0; // how far the sheet itself has arrived, 0 … 1
+        let furthest = 0; // where the visitor last turned back up
+        // One value draws it all: the line up to the tip (its dash, on a path length of 1), the pencil there.
         const place = () => {
-          line.style.strokeDashoffset = (1 - tip.at).toFixed(4);
-          const p = line.getPointAtLength(length * tip.at);
+          const tip = ease(span(drawn, 0.04, 0.98));
+          line.style.strokeDashoffset = (1 - tip).toFixed(4);
+          const p = line.getPointAtLength(length * tip);
           pencil.setAttribute("transform", `translate(${p.x.toFixed(2)} ${p.y.toFixed(2)}) rotate(-52)`);
+          pencil.style.opacity = span(drawn, 0, 0.1).toFixed(3);
+          toCome.style.opacity = span(drawn, 0.86, 1).toFixed(3);
         };
-        const draw = gsap
-          .timeline({ paused: true })
-          .fromTo(pencil, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "none" }, 0)
-          .fromTo(tip, { at: 0 }, { at: 1, duration: 2.4, ease: "power2.inOut", onUpdate: place }, 0.1)
-          .fromTo(toCome, { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "none" }, 2.4);
+        const tick = (_time: number, ms: number) => {
+          const dt = Math.min(ms, 50) / 1000;
+          const near = 1 - Math.exp(-dt / KEEP_UP);
+          if (to) drawn = Math.min(1, drawn + dt / DRAW + Math.max(0, page - drawn) * near);
+          else drawn = Math.max(0, drawn - dt / TAKE_BACK - Math.max(0, drawn - page) * near);
+          place();
+          if (drawn === to) gsap.ticker.remove(tick);
+        };
+        const go = (next: 0 | 1) => {
+          to = next;
+          if (drawn !== to) gsap.ticker.add(tick);
+        };
+        const follow = (self: ScrollTrigger) => {
+          const tall = sheet.offsetHeight;
+          const screen = window.innerHeight;
+          const y = self.progress * (screen + tall); // scrolled since its top met the foot of the screen
+          const shown = Math.min(1, y / tall, (screen + tall - y) / tall);
+          page = y < tall ? span(shown, FROM, 1) : 1;
+          furthest = self.direction > 0 ? y : Math.max(furthest, y);
+          if (shown <= 0.002) {
+            // Out of sight: a blank sheet below the screen, a finished drawing above it.
+            gsap.ticker.remove(tick);
+            drawn = to = y < tall ? 0 : 1;
+            furthest = y;
+            place();
+          } else if (self.direction < 0) {
+            if (y < Math.min(screen, tall + CLEAR * screen) && furthest - y > TURN) go(0);
+          } else if (shown > FROM) go(1);
+        };
         place();
-        ScrollTrigger.create({
-          trigger: sheet,
-          start: "top 75%",
-          onEnter: () => draw.timeScale(1).play(),
-          onLeaveBack: () => draw.timeScale(1.6).reverse(),
-        });
+        ScrollTrigger.create({ trigger: sheet, start: "top bottom", end: "bottom top", onUpdate: follow, onRefresh: follow });
         return () => {
+          gsap.ticker.remove(tick);
           pencil.setAttribute("transform", rest);
+          pencil.style.removeProperty("opacity");
+          toCome.style.removeProperty("opacity");
           line.style.removeProperty("stroke-dashoffset");
         };
       });

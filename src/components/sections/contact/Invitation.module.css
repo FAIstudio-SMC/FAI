@@ -13,6 +13,7 @@
   --win: clamp(calc(var(--display) * 1.5), calc(100svh - var(--display) * 1.84 - 20rem), calc(var(--line) * 1.1));
   --roll: 1.4s; /* one turn of the picture (ROLL in Invitation.tsx) */
   --open: 1.4s; /* "it" opening */
+  --shut: 0.9s cubic-bezier(0.5, 0, 0.2, 1); /* and closing, as the visitor scrolls back up */
   /* The words beneath keep their proportion to the sentence on large screens. */
   --lead: max(var(--fs-lead), calc(var(--display) * 0.115));
   /* The way in, the page's last call: larger than the site's other RaceLinks, its capitals level in
@@ -286,8 +287,21 @@
     transform: scale(1.18);
   }
 
-  .section[data-armed]:not([data-open]) .aside {
+  .section[data-armed]:not([data-told]) .aside {
     opacity: 0;
+  }
+
+  /* Closing: the same way back, quicker. (Out of sight it is simply put back: no data-in, no motion.) */
+  .section[data-in]:not([data-open]) .slot {
+    transition: height var(--shut);
+  }
+
+  .section[data-in]:not([data-open]) .window {
+    transition: clip-path var(--shut);
+  }
+
+  .section[data-in]:not([data-open]) :is(.word, .view) {
+    transition: transform var(--shut);
   }
 
   .section[data-open] .slot {
@@ -308,7 +322,7 @@
     transition: transform 2s var(--ease-out);
   }
 
-  .section[data-open] .aside {
+  .section[data-told] .aside {
     transition: opacity 1.1s ease 0.8s;
   }
 }
@@ -325,6 +339,10 @@
 
   .section[data-open] .slot {
     transition: width var(--open) var(--ease-in-out);
+  }
+
+  .section[data-in]:not([data-open]) .slot {
+    transition: width var(--shut);
   }
 
   .section[data-open] .word {
