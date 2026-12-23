@@ -42,14 +42,45 @@
 }
 
 .logoWrap {
-  display: inline-block;
+  display: inline-grid;
 }
 
 .logo {
+  grid-area: 1 / 1;
   width: clamp(116px, 9.4vw, 156px);
-  color: var(--c-champagne);
+  color: color-mix(in srgb, var(--c-champagne) 26%, var(--c-white));
   opacity: 0;
   animation: logo-in 1.1s var(--ease-soft) 0.08s forwards;
+}
+
+/* The same logo in full champagne, laid over the pale one from left to right as the page
+   arrives. `--fill` (0 … 100) is registered in globals.css. */
+.gold {
+  grid-area: 1 / 1;
+  --edge: calc(var(--fill) * 1.24% - 12%);
+  -webkit-mask-image: linear-gradient(98deg, #000 calc(var(--edge) - 12%), transparent calc(var(--edge) + 12%));
+  mask-image: linear-gradient(98deg, #000 calc(var(--edge) - 12%), transparent calc(var(--edge) + 12%));
+}
+.gold .logo {
+  color: var(--c-champagne);
+}
+
+/* Until the scripts arrive the page itself is what is loading; if they never do, it still fills. */
+:global(html[data-intro="pending"]) .gold {
+  animation: fill var(--intro-deadline) linear forwards;
+}
+
+@keyframes fill {
+  0%,
+  6% {
+    --fill: 0;
+  }
+  62% {
+    --fill: 34;
+  }
+  100% {
+    --fill: 100;
+  }
 }
 
 @keyframes logo-in {

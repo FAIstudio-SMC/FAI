@@ -3,6 +3,7 @@
 import { useRef } from "react";
 
 import { BrandLogo } from "@/components/brand/BrandLogo";
+import { roomPictures } from "@/components/sections/interiors/room-pictures";
 import { EASE_LIFT, EASE_SETTLE, gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 
 import styles from "./OpeningSequence.module.css";
@@ -15,6 +16,10 @@ import styles from "./OpeningSequence.module.css";
  */
 /** The small logo is given at least this long to register. */
 const LOGO_MOMENT_MS = 900;
+/** Then the logo fills up and the page opens, whatever is still on its way; the rest arrives behind it. */
+const LONGEST_WAIT_MS = 3400;
+/** What the filling logo stands for: the letters, the first photograph, the two rooms further down. */
+const SHARE = { fonts: 0.08, photo: 0.14, rooms: 0.78 } as const;
 /**
  * From here CSS plays the same choreography by itself (OpeningSequence.module.css
  * and globals.css, `--intro-deadline`). A slow device is never held longer.
@@ -34,6 +39,8 @@ const delay = (ms: number) => new Promise<void>((resolve) => window.setTimeout(r
  * because Strict Mode's cleanup-and-rerun in development restarts the CSS animation.
  */
 let openedAtMemo: number | null = null;
+/** How far the gold had come by then, for the same reason. */
+let goldMemo = 0;
 
 /** Milliseconds since the CSS choreography started (the cover's own animation clock). */
 function openingClock(cover: HTMLElement): number {
@@ -43,19 +50,28 @@ function openingClock(cover: HTMLElement): number {
   return typeof time === "number" ? time : 0;
 }
 
-/** Resolves when the display font and the hero photograph are ready to show. */
-function readiness(photo: HTMLElement | null): Promise<unknown> {
+/** Resolves when the display font, the hero photograph and the rooms are here; `onShare` hears how far they are (0 … 1). */
+function readiness(photo: HTMLElement | null, onShare: (share: number) => void): Promise<unknown> {
+  const got = { fonts: 0, photo: 0, rooms: 0 };
+  const tell = (what: keyof typeof got, share: number) => {
+    got[what] = share;
+    onShare(got.fonts * SHARE.fonts + got.photo * SHARE.photo + got.rooms * SHARE.rooms);
+  };
   const fonts = document.fonts ? document.fonts.ready : Promise.resolve();
   const img = photo?.querySelector("img");
   const image = !img || img.complete ? Promise.resolve() : img.decode().catch(() => undefined);
-  return Promise.all([fonts, image]);
+  return Promise.all([
+    fonts.then(() => tell("fonts", 1)),
+    image.then(() => tell("photo", 1)),
+    roomPictures((share) => tell("rooms", share)),
+  ]);
 }
 
 /*
  * Quiet brand-to-cover reveal — one coordinated movement.
- * 0s       near-white cover; the supplied logo fades in (CSS, from first paint)
- * ≥0.9s    once fonts and the hero photograph are ready (never later than 2.2s),
- *          the cover lifts in one architectural wipe (EASE_LIFT, 1.35s) while the
+ * 0s       near-white cover; the supplied logo fades in, pale (CSS, from first paint),
+ *          and fills with champagne from left to right as the page's pictures arrive
+ * ≥0.9s    once it is full (never later than about 4s), the cover lifts in one architectural wipe (EASE_LIFT, 1.35s) while the
  *          logo lingers slightly against it and dissolves.
  *          Every hero element starts settling at the exact moment the cover's
  *          edge uncovers it, so the reveal travels upward as a single wave:
@@ -67,12 +83,14 @@ function readiness(photo: HTMLElement | null): Promise<unknown> {
 export function OpeningSequence() {
   const coverRef = useRef<HTMLDivElement>(null);
   const logoRef = useRef<HTMLSpanElement>(null);
+  const goldRef = useRef<HTMLSpanElement>(null);
 
   useGSAP(() => {
     const html = document.documentElement;
     const cover = coverRef.current;
     const logo = logoRef.current;
-    if (!cover || !logo || html.dataset.intro !== "pending") return;
+    const gold = goldRef.current;
+    if (!cover || !logo || !gold || html.dataset.intro !== "pending") return;
 
     // Read the clock before taking over (that removes the CSS animation).
     openedAtMemo ??= performance.now() - openingClock(cover);
@@ -98,9 +116,16 @@ export function OpeningSequence() {
     // Slow device: CSS already owns (or is about to start) the choreography.
     // Let it finish undisturbed, then release the page.
     if (elapsed() > TAKEOVER_CUTOFF_MS) {
+      void roomPictures(); // behind the opening, not holding it
       const timer = window.setTimeout(finish, CSS_END_MS - elapsed() + 120);
       return () => window.clearTimeout(timer);
     }
+
+    // The gold goes on from where CSS has it, and never runs back.
+    goldMemo = Math.max(goldMemo, Number(getComputedStyle(gold).getPropertyValue("--fill")) || 0);
+    const fill = { p: goldMemo };
+    const pour = () => gold.style.setProperty("--fill", fill.p.toFixed(2));
+    pour();
 
     let tl: gsap.core.Timeline;
     try {
@@ -157,17 +182,22 @@ export function OpeningSequence() {
     }
 
     let cancelled = false;
-    // Wait for fonts and the photograph, but never past the moment CSS would lift.
-    const ready = Promise.race([readiness(photo), delay(CSS_DEADLINE_MS - elapsed())]);
-    Promise.all([ready, delay(LOGO_MOMENT_MS - elapsed())]).then(() => {
+    let full = false;
+    const arriving = (share: number) => {
+      if (cancelled || full || share * 96 <= fill.p) return;
+      gsap.to(fill, { p: share * 96, duration: 0.6, ease: "power2.out", overwrite: true, onUpdate: pour });
+    };
+    Promise.race([readiness(photo, arriving), delay(LONGEST_WAIT_MS - elapsed())]).then(() => {
       if (cancelled) return;
-      // A late start has already cost time: tighten rather than add the full length.
-      if (elapsed() > 1600) tl.timeScale(1.25);
-      tl.play();
+      full = true;
+      const left = Math.max(0.3 + (0.55 * (100 - fill.p)) / 100, (LOGO_MOMENT_MS - elapsed()) / 1000);
+      gsap.to(fill, { p: 100, duration: left, ease: "power2.inOut", overwrite: true, onUpdate: pour, onComplete: () => void tl.play() });
     });
 
     return () => {
       cancelled = true;
+      gsap.killTweensOf(fill);
+      gold.style.removeProperty("--fill");
       tl.kill();
       // Strict Mode / unmount mid-intro: restore "pending" so a re-run starts
       // cleanly (useGSAP reverts the inline states set above).
@@ -179,6 +209,9 @@ export function OpeningSequence() {
     <div ref={coverRef} className={styles.cover} aria-hidden="true" data-intro-cover>
       <span ref={logoRef} className={styles.logoWrap}>
         <BrandLogo label={null} className={styles.logo} />
+        <span ref={goldRef} className={styles.gold}>
+          <BrandLogo label={null} className={styles.logo} />
+        </span>
       </span>
     </div>
   );

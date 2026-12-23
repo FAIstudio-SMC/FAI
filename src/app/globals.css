@@ -168,6 +168,13 @@ html:has(dialog[open]) {
 /*   running  GSAP owns the timeline (the CSS choreography no longer applies).*/
 /*   done     cover removed, all inline motion state cleared.                 */
 /* ------------------------------------------------------------------------- */
+/* How much of the opening's logo has turned to champagne (0 … 100). */
+@property --fill {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 :root {
   --intro-deadline: 2.2s;
   /* ≈ EASE_SETTLE in src/lib/gsap.ts */
