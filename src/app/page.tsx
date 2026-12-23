@@ -7,7 +7,7 @@ import { ScrollChoreography } from "@/components/motion/ScrollChoreography";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { ArchitectureShowcase } from "@/components/sections/ArchitectureShowcase";
 import { Invitation } from "@/components/sections/contact/Invitation";
-import { InHand } from "@/components/sections/interiors/InHand";
+import { ColourRooms } from "@/components/sections/interiors/ColourRooms";
 import { ObjectsToKeep } from "@/components/sections/objects/ObjectsToKeep";
 import { StudioStatement } from "@/components/sections/StudioStatement";
 import { WholeDesign } from "@/components/sections/whole-design/WholeDesign";
@@ -25,8 +25,8 @@ export default function Home() {
         {/* Right there with you, for the whole design: uncovered by Line House, a plan built and furnished. */}
         <WholeDesign />
         <ArchitectureShowcase />
-        {/* Interiors, in hand: two rooms seen through a sample card; what the visitor lingers on becomes their first board. */}
-        <InHand />
+        {/* Interiors: two rooms of one house in the visitor’s colours, one scroll between them ("In hand" is kept in InHand.tsx). */}
+        <ColourRooms />
         {/* Objects to keep: two pieces met alone, then four from the collection sideways, then the way in. */}
         <ObjectsToKeep />
         {/* Contact: a whole screen, "Let’s make it yours.", where "it" opens into a window that keeps turning; one way in. The page rests on it. */}
