@@ -9,9 +9,8 @@ import { cx } from "@/lib/cx";
 import styles from "./SiteHeader.module.css";
 
 /*
- * Two voices (2026-12-17). The chapters are named in GT America capitals; pointed at, a name
- * turns over into Ivar, the studio's own hand. The chapter the visitor is in is named in gold,
- * underlined.
+ * The chapters are named in GT America capitals; pointed at, a name turns over into itself in
+ * gold. The chapter the visitor is in is named in the same gold, underlined.
  * Behaviour lives here; layout/visuals in the module CSS.
  * State that changes on scroll is written to the DOM directly, never React state.
  */
@@ -152,10 +151,10 @@ export function SiteHeader() {
               {navItems.map((item) => (
                 <li key={item.href}>
                   <a href={item.href} className={cx(styles.navLink, "type-nav")} data-chapter-link>
-                    {/* The name in both voices, one over the other; the Ivar one is for the eye only. */}
-                    <span className={styles.voices}>
-                      <span className={styles.sans}>{item.label}</span>
-                      <span className={styles.serif} aria-hidden="true">
+                    {/* The name twice, one over the other; the gold one is for the eye only. */}
+                    <span className={styles.roll}>
+                      <span className={styles.face}>{item.label}</span>
+                      <span className={styles.face} aria-hidden="true">
                         {item.label}
                       </span>
                     </span>

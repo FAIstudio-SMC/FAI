@@ -1,6 +1,6 @@
-/* The header (two voices, 2026-12-17). A slim bar. The chapters are named in GT America
-   capitals; pointed at, a name turns over into Ivar. The chapter the visitor is in is named in
-   gold and underlined. */
+/* The header. A slim bar. The chapters are named in GT America capitals; pointed at, a name turns
+   over into itself in gold (the owner, 2026-12-24: no change of font or size). The chapter the
+   visitor is in is named in the same gold and underlined. */
 
 .header {
   --bay-pad: clamp(10px, 1.15vw, 20px);
@@ -66,7 +66,7 @@
   transform: translateY(-101%);
 }
 
-/* --- The two voices ---------------------------------------------------- */
+/* --- The names --------------------------------------------------------- */
 .nav {
   position: relative;
 }
@@ -82,9 +82,10 @@
   transition: color 0.35s ease;
 }
 
-/* Both voices in one cell (as wide as the wider), the Ivar one waiting below. */
-.voices {
+/* The name twice in one cell, the gold one waiting below. */
+.roll {
   display: grid;
+  grid-template-rows: 1.49em; /* the line's height, which places the names in the bar */
   align-items: end;
   justify-items: center;
   overflow: hidden;
@@ -92,33 +93,26 @@
   margin-block: -0.32em -0.12em;
 }
 
-.sans,
-.serif {
+.face {
   grid-area: 1 / 1;
   transition:
     transform 0.75s var(--ease-out),
     opacity 0.5s ease;
 }
 
-.serif {
-  font-family: var(--font-display);
-  font-size: 1.62em;
-  font-weight: 300;
-  line-height: 0.92;
-  letter-spacing: 0;
-  text-transform: none;
-  font-feature-settings: normal;
+.face + .face {
+  color: var(--c-champagne);
   transform: translateY(110%);
   opacity: 0;
 }
 
-/* Pointed at or focused: the name turns over into Ivar. */
-.navLink:is(:hover, :focus-visible) .sans {
+/* Pointed at or focused: the name turns over into gold. */
+.navLink:is(:hover, :focus-visible) .face:first-child {
   transform: translateY(-120%);
   opacity: 0;
 }
 
-.navLink:is(:hover, :focus-visible) .serif {
+.navLink:is(:hover, :focus-visible) .face + .face {
   transform: none;
   opacity: 1;
 }
@@ -170,8 +164,7 @@
   .header,
   .navLink,
   .navLink::after,
-  .sans,
-  .serif {
+  .face {
     transition: none;
   }
 }
