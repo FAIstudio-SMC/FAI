@@ -42,13 +42,23 @@ export interface SettleOptions {
    * the reader has gone back a screen. Never for keys, the scrollbar, links or touch.
    */
   stop?: number;
+  /** The same on the way up: a soft stop at this score time, for a flick (and, with `dwell`, a glide) going back. */
+  back?: number;
   /**
-   * Hold at the soft stop however the page arrives there on the way down: also when the settle itself
+   * Where several soft stops follow each other, each keeps to its own part of the page: it catches only
+   * between these positions (px), and there every time, whichever way the reader has been before.
+   */
+  within?: () => [number, number];
+  /**
+   * Hold at the soft stop however the page arrives there on its way: also when the settle itself
    * glides onto it, what is left of the same scroll is absorbed, and only a new one goes on.
    */
   dwell?: boolean;
-  /** How far the scene at the soft stop has arrived (0 to 1), when it plays in its own time: the page holds until it is in. */
-  arriving?: () => number;
+  /**
+   * How far the scene at the soft stop has arrived (0 to 1), when it plays in its own time: the page holds
+   * until it is in. Asked for the stop on the way down (1) or up (-1).
+   */
+  arriving?: (way: 1 | -1) => number;
   /**
    * Where the page goes from the soft stop (px). A new scroll made while the scene is still arriving is
    * not lost: the scene completes, stands for a moment, and the page goes on by itself.
@@ -84,7 +94,7 @@ export function restRule(rests: number[], commit: number) {
 }
 
 /** Starts the settle; returns its cleanup. */
-export function settleScroll({ trigger, range, toScore, toScroll, target, stop, dwell = false, arriving, onward }: SettleOptions) {
+export function settleScroll({ trigger, range, toScore, toScroll, target, stop, back, within, dwell = false, arriving, onward }: SettleOptions) {
   let lenis: Lenis | null = null;
   const off = process.env.NODE_ENV !== "production" && new URLSearchParams(window.location.search).get("settle") === "0";
   const pos = { y: 0 };
@@ -94,19 +104,20 @@ export function settleScroll({ trigger, range, toScore, toScroll, target, stop, 
   const halt = () => {
     tween?.kill();
     tween = null;
-    landing = false;
+    landing = 0;
   };
-  // The soft stop: caught once on this way through; holding while the flick dies away.
+  // The soft stop: caught once on this way through; holding (on the way down, 1, or up, -1) while the flick dies away.
   let caught = false;
-  let holding = false;
+  let holding: 0 | 1 | -1 = 0;
   let lastWheel = 0;
-  // Gliding onto the soft stop, on the way down (dwell).
-  let landing = false;
+  const stopOn = (way: number) => (way > 0 ? stop : back);
+  // Gliding onto the soft stop (dwell), and which way.
+  let landing: 0 | 1 | -1 = 0;
   let cameAt = 0; // when the page was first on its way there (ms)
   // A new scroll made while the scene was still arriving: the page goes on once it has.
   let heard = false;
   const goOn = () => {
-    if (tween || (arriving?.() ?? 1) < 1) return;
+    if (tween || (arriving?.(1) ?? 1) < 1) return;
     forget();
     leave.restart(true);
   };
@@ -128,13 +139,13 @@ export function settleScroll({ trigger, range, toScore, toScroll, target, stop, 
     quiet.pause();
     giveUp.pause();
     if (!holding) return;
-    holding = false;
+    holding = 0;
     lenis?.start();
   };
   const quiet = gsap
     .delayedCall(0.3, () => {
       if (heard || leave.isActive()) return;
-      if ((arriving?.() ?? 1) < MAY_LEAVE) quiet.restart(true);
+      if ((arriving?.(holding || 1) ?? 1) < MAY_LEAVE) quiet.restart(true);
       else release();
     })
     .pause();
@@ -157,10 +168,10 @@ export function settleScroll({ trigger, range, toScore, toScroll, target, stop, 
       },
     });
   };
-  const holdHere = () => {
+  const holdHere = (way: 1 | -1) => {
     if (!landing) cameAt = performance.now();
-    caught = true;
-    holding = true;
+    if (way > 0) caught = true;
+    holding = way;
     lenis?.stop();
   };
   const letDieAway = () => {
@@ -168,15 +179,22 @@ export function settleScroll({ trigger, range, toScore, toScroll, target, stop, 
     giveUp.restart(true);
   };
   const onSmoothScroll = () => {
-    if (stop === undefined || !lenis || off) return;
+    if (!lenis || off) return;
     const y = lenis.animatedScroll;
-    const at = toScroll(stop);
-    if (y < toScroll(stop - 1)) caught = false;
-    if (caught || holding || tween || pointerDown) return;
-    if (performance.now() - lastWheel > 400 || lenis.direction !== 1) return;
-    if (y >= at - 1 || lenis.targetScroll <= at + 1) return;
+    if (stop !== undefined && y < toScroll(stop - 1)) caught = false;
+    const way = lenis.direction;
+    const rest = stopOn(way);
+    if (!way || rest === undefined) return;
+    if (within) {
+      const [a, b] = within();
+      if (y < a - 2 || y > b + 2) return;
+    } else if (caught && way > 0) return;
+    if (holding || tween || pointerDown) return;
+    if (performance.now() - lastWheel > 400) return;
+    const at = toScroll(rest);
+    if ((at - y) * way <= 1 || (lenis.targetScroll - at) * way <= 1) return;
     const v0 = lenis.velocity * 60;
-    holdHere();
+    holdHere(way);
     glide(at, y, v0, letDieAway);
   };
   const scrollTo = (y: number) => (lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : window.scrollTo(0, y));
@@ -192,14 +210,15 @@ export function settleScroll({ trigger, range, toScore, toScroll, target, stop, 
     if (rest === null) return;
     const to = toScroll(rest);
     if (Math.abs(to - y0) < 1) return;
-    const lands = dwell && !!lenis && rest === stop && to > y0;
+    const way = to > y0 ? 1 : -1;
+    const lands = dwell && !!lenis && rest === stopOn(way);
     glide(to, y0, lenis ? lenis.velocity * 60 : 0, () => {
-      landing = false;
+      landing = 0;
       if (!lands) return;
-      holdHere();
+      holdHere(way);
       letDieAway();
     });
-    landing = lands;
+    landing = lands ? way : 0;
     if (lands) cameAt = performance.now();
   };
   const later = gsap.delayedCall(0.16, settle).pause();
@@ -220,13 +239,13 @@ export function settleScroll({ trigger, range, toScore, toScroll, target, stop, 
       const fresh = now - lastWheel > NEW_AFTER || (size > 12 && size > low * NEW_LARGER);
       low = fresh ? size : Math.min(low, size);
       lastWheel = now;
-      const arrived = arriving?.() ?? (tween ? 0 : 1);
-      // Still scrolling down as the page glides onto the stop: it lands all the same.
-      if (landing && deltaY > 0) holdHere();
+      const arrived = arriving?.(holding || landing || 1) ?? (tween ? 0 : 1);
+      // Still scrolling the same way as the page glides onto the stop: it lands all the same.
+      if (landing && deltaY * landing > 0) holdHere(landing);
       // Held at a soft stop: the flick's own tail is absorbed until it dies away. A new scroll goes
-      // on at once, or, made while the scene was still arriving, as soon as it stands; back up, always.
-      if (holding && deltaY > -2 && (!fresh || arrived < MAY_LEAVE)) {
-        if (fresh && onward && now - cameAt > HEARD_AFTER && !heard && !leave.isActive()) {
+      // on at once, or, made while the scene was still arriving, as soon as it stands; turning back, always.
+      if (holding && deltaY * holding > -2 && (!fresh || arrived < MAY_LEAVE)) {
+        if (fresh && onward && holding > 0 && now - cameAt > HEARD_AFTER && !heard && !leave.isActive()) {
           heard = true;
           gsap.ticker.add(goOn);
         }
@@ -234,9 +253,10 @@ export function settleScroll({ trigger, range, toScore, toScroll, target, stop, 
         return;
       }
       // Left while the scroll was still gliding to a scene already in place: it leaves from there.
-      if (holding && tween && deltaY > 0 && stop !== undefined) {
+      const held = stopOn(holding);
+      if (holding && tween && deltaY * holding > 0 && held !== undefined) {
         halt();
-        scrollTo(toScroll(stop));
+        scrollTo(toScroll(held));
       }
       release();
       halt();

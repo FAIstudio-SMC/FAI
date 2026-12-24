@@ -1,0 +1,499 @@
+/*
+ * Interiors: one walk through one house, in the visitor's colours. The house fills the screen; the words
+ * and the strip stand at its foot, in its own shade; the last words lie on the dark timber of the niche.
+ * On a narrow screen the house takes the upper two thirds and the words stand below it.
+ */
+.section {
+  --ground: #1a100a;
+  position: relative;
+  background: var(--ground);
+  color: var(--c-ivory);
+}
+
+/* The stage is held for three scrolls, one for each part of the walk, and a last moment. (LEG and TAIL in LoftWalk.) */
+.track {
+  --hold: calc(3 * 62svh + 30svh);
+  height: calc(max(100svh, 540px) + var(--hold));
+}
+.stage {
+  --sx: 0px;
+  --sy: 0px;
+  position: sticky;
+  top: 0;
+  isolation: isolate;
+  overflow: clip;
+  height: max(100svh, 540px);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  background: 50% 50% / cover no-repeat;
+  opacity: 0;
+  transition: opacity 0.8s;
+}
+.canvas[data-ready] {
+  opacity: 1;
+}
+/* Shown only where the house cannot be drawn: one picture for each place. */
+.still {
+  opacity: 0;
+}
+.still[data-on] {
+  opacity: 1;
+}
+
+/* The foot of the room falls into shade, where the words stand. */
+.shade {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  height: 40%;
+  pointer-events: none;
+  background:
+    linear-gradient(to top, rgb(20 11 6 / 0.9) 0%, rgb(20 11 6 / 0.8) 24%, rgb(20 11 6 / 0.5) 52%, rgb(20 11 6 / 0.14) 80%, transparent 100%);
+  opacity: 0;
+  transition: opacity 0.7s;
+}
+/* The close-ups are for looking: no words on the leather, and the last ones have the timber. */
+.stage:is([data-at="loft"], [data-at="dining"]) .shade {
+  opacity: 1;
+  transition: opacity 1.1s 0.5s;
+}
+
+/* ---- The words, and the strip ------------------------------------------------------------- */
+.foot {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(24px, 2.6vw, 56px);
+  padding: 0 var(--gutter) clamp(30px, 5.4svh, 56px);
+  pointer-events: none;
+}
+.stage[data-words] .foot :is(button, a) {
+  pointer-events: auto;
+}
+.about,
+.tools {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s, visibility 0s 0.4s;
+}
+.stage[data-words] :is(.about, .tools) {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.8s 0.25s, visibility 0s 0.25s;
+}
+/* What the chapter is, small, beside the way in. */
+.about {
+  flex: 0 1 15.5em;
+  margin-left: auto;
+  font-size: clamp(12.5px, 0.3vw + 8.9px, 15.5px);
+}
+.label.label {
+  color: var(--c-champagne);
+}
+.lead {
+  margin-top: 0.5em;
+  font-size: 1em;
+  line-height: 1.4;
+  text-wrap: balance;
+  color: rgb(247 242 234 / 0.9);
+}
+.lines {
+  display: grid;
+  flex: none;
+  margin-bottom: -0.1em;
+}
+.line {
+  grid-area: 1 / 1;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: min(5.7vw, 13.4svh, 7.4rem);
+  line-height: 1;
+  letter-spacing: -0.022em;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(0.12em);
+  transition: opacity 0.4s, transform 0.4s, visibility 0s 0.4s;
+}
+.line[data-on] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.7s 0.1s, transform 1s var(--ease-out) 0.1s, visibility 0s 0.1s;
+}
+
+.word {
+  position: relative;
+  display: inline-block;
+  vertical-align: baseline;
+  overflow-x: clip; /* the word going never runs into the full stop */
+  overflow-clip-margin: 0.03em;
+  transition: width 0.6s var(--ease-in-out);
+}
+.now,
+.was {
+  display: inline-block;
+}
+.was {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+/* The word is painted over, left to right, as its thing is. */
+.said {
+  animation: say 0.8s var(--ease-in-out) both;
+}
+.was {
+  animation: unsay 0.8s var(--ease-in-out) both;
+}
+@keyframes say {
+  from {
+    clip-path: inset(-0.2em 100% -0.3em 0);
+  }
+  to {
+    clip-path: inset(-0.2em -0.1em -0.3em 0);
+  }
+}
+@keyframes unsay {
+  from {
+    clip-path: inset(-0.2em -0.1em -0.3em 0);
+  }
+  to {
+    clip-path: inset(-0.2em 0 -0.3em 100%);
+  }
+}
+
+.tools {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: clamp(4px, 1svh, 10px);
+}
+.strip {
+  --chip: clamp(26px, 2.35vw, 40px);
+  display: flex;
+  box-shadow: 0 0 0 1px rgb(247 242 234 / 0.16), 0 10px 24px -10px rgb(0 0 0 / 0.6);
+}
+.chip {
+  position: relative;
+  width: var(--chip);
+  height: var(--chip);
+  padding: 0;
+  border: 0;
+  background: var(--c);
+  cursor: pointer;
+}
+.chip::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--c);
+  transform-origin: 50% 100%;
+  transition: transform 0.45s var(--ease-out), box-shadow 0.45s;
+}
+.chip:hover::before {
+  transform: scaleY(1.12);
+}
+.chip[aria-pressed="true"]::before {
+  transform: scaleY(1.34);
+  box-shadow: 0 0 0 1px rgb(247 242 234 / 0.4);
+}
+.chip:focus-visible {
+  z-index: 1;
+  outline: 2px solid var(--c-ivory);
+  outline-offset: 3px;
+}
+.begin.begin {
+  white-space: nowrap;
+}
+
+/* ---- The end of the walk: on the dark timber, under the line of light ------------------------ */
+.close {
+  position: absolute;
+  left: calc(var(--ox, 0px) + 930 * var(--s, 0) * 1px + var(--sx) * 0.2);
+  top: calc(var(--oy, 0px) + 268 * var(--s, 0) * 1px + var(--sy) * 0.2);
+  pointer-events: none;
+}
+.close > * {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(0.12em);
+  transition: opacity 0.35s, transform 0.4s, visibility 0s 0.4s;
+}
+.close[data-on] > * {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.9s, transform 1.1s var(--ease-out), visibility 0s;
+}
+.close[data-on] > .way {
+  pointer-events: auto;
+  transition-delay: 0.35s;
+}
+.last {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: calc(84 * var(--s, 0) * 1px);
+  line-height: 1.02;
+  letter-spacing: -0.022em;
+  white-space: nowrap;
+}
+.last > span {
+  display: block;
+}
+.way {
+  margin-top: calc(34 * var(--s, 0) * 1px);
+}
+
+/* ---- Each thing wears a small tag: its colour, and the next ones showing behind it ----------- */
+.chips {
+  display: contents;
+}
+.tag {
+  --tx: calc(var(--half) * -1); /* it hangs by its near end, and opens away from it */
+  position: absolute;
+  left: calc(var(--ox, 0px) + var(--x) * var(--s, 0) * 1px + var(--sx) * var(--near));
+  top: calc(var(--oy, 0px) + var(--y) * var(--s, 0) * 1px + var(--sy) * var(--near));
+  display: flex;
+  align-items: center;
+  width: max-content; /* also close to the right edge */
+  height: 24px;
+  padding: 0 9px 0 6px;
+  border: 0;
+  background: rgb(22 13 8 / 0.62);
+  color: var(--c-ivory);
+  font: 400 11px/1 var(--font-sans);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  cursor: pointer;
+  transform: translate(var(--tx), calc(-50% + 6px));
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s, transform 0.3s, background-color 0.4s, visibility 0s 0.3s;
+}
+.tag[data-left] {
+  --tx: calc(-100% + var(--half));
+}
+.chips[data-on] .tag[data-hung] {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(var(--tx), -50%);
+  transition: opacity 0.6s calc(var(--n) * 80ms), transform 0.8s var(--ease-out) calc(var(--n) * 80ms), background-color 0.4s, visibility 0s calc(var(--n) * 80ms);
+}
+.tag::after {
+  content: "";
+  position: absolute;
+  inset: -10px -8px;
+}
+/* Three colours of the strip, one over the other: as it is, and what it could be. */
+.swatch {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  width: 23px;
+  height: 13px;
+  margin-right: 7px;
+  background: var(--c3);
+  outline: 1px solid rgb(247 242 234 / 0.6);
+}
+.swatch i {
+  position: absolute;
+  inset: 0;
+  background: var(--c2);
+  transform: scaleX(0.85);
+  transform-origin: 0 50%;
+  transition: transform 0.6s var(--ease-out), background-color 0.5s 0.1s;
+}
+.swatch i + i {
+  background: var(--c);
+  transform: scaleX(0.68);
+}
+.chips[data-on] .tag[data-calls] .swatch i + i {
+  animation: offer 7s var(--ease-in-out) calc(1.6s + var(--n) * 0.24s) 4;
+}
+/* What a touch would do, said only by the one in question. */
+.offer {
+  display: grid;
+  grid-template-columns: 0fr;
+  opacity: 0;
+  transition: grid-template-columns 0.5s var(--ease-out), opacity 0.25s;
+}
+.offer > span {
+  overflow: hidden;
+  line-height: 20px; /* room for the foot of the y */
+  min-width: 0;
+}
+.offer > span::before {
+  content: "";
+  display: inline-block;
+  width: 1px;
+  height: 10px;
+  margin: 0 7px -1px;
+  background: rgb(247 242 234 / 0.5);
+}
+.tag:is(:hover, :focus-visible, [data-open]) {
+  background-color: rgb(22 13 8 / 0.8);
+}
+.tag:is(:hover, :focus-visible, [data-open]) .offer {
+  grid-template-columns: 1fr;
+  opacity: 1;
+  transition: grid-template-columns 0.6s var(--ease-out), opacity 0.45s 0.12s;
+}
+.tag:is(:hover, :focus-visible, [data-open]) .swatch i + i {
+  transform: scaleX(0.4);
+}
+.tag:focus-visible {
+  outline: 2px solid var(--c-ivory);
+  outline-offset: 2px;
+}
+@keyframes offer {
+  0%,
+  13%,
+  100% {
+    transform: scaleX(0.68);
+  }
+  5%,
+  8% {
+    transform: scaleX(0.26);
+  }
+}
+
+.note {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 9px;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: rgb(247 242 234 / 0.72);
+  pointer-events: none;
+}
+
+/* ---- The pointer carries the colour -------------------------------------------------------- */
+.brush {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: none;
+  pointer-events: none;
+}
+.brush span {
+  position: absolute;
+  left: -17px;
+  top: -17px;
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--c-ivory);
+  border-radius: 50%;
+  background: var(--c, transparent);
+  box-shadow: 0 2px 10px rgb(20 12 6 / 0.4);
+  transform: scale(0);
+  transition: transform 0.35s var(--ease-out), background-color 0.25s;
+}
+.brush[data-on] span {
+  transform: scale(1);
+}
+.stage:active .brush[data-on] span {
+  transform: scale(0.8);
+}
+@media (hover: hover) and (pointer: fine) {
+  .brush {
+    display: block;
+  }
+}
+
+/* ---- Narrow: the room above, the words below it ---------------------------------------------- */
+@media (max-aspect-ratio: 135/100) {
+  .stage {
+    --room: 66%;
+  }
+  .canvas {
+    height: var(--room);
+  }
+  .shade {
+    top: calc(var(--room) - 26%);
+    height: 26.2%;
+    background: linear-gradient(to top, var(--ground) 0%, rgb(26 16 10 / 0.72) 26%, rgb(26 16 10 / 0.2) 66%, transparent 100%);
+  }
+  .foot {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: clamp(20px, 3.4svh, 34px);
+    padding-bottom: clamp(30px, 4.6svh, 56px);
+  }
+  .about {
+    order: -1;
+    flex: none;
+    max-width: 22em;
+    margin-left: 0;
+    font-size: 15px;
+  }
+  .line {
+    font-size: min(9.5vw, 7.4svh, 6.6rem);
+  }
+  .tools {
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .strip {
+    --chip: min(10.4vw, 46px);
+  }
+  .close {
+    left: var(--gutter);
+    top: calc(var(--room) + 4%);
+  }
+  .last {
+    font-size: min(12.4vw, 8.4svh, 7rem);
+  }
+  .way {
+    margin-top: clamp(14px, 2.6svh, 26px);
+  }
+  .stage .shade {
+    opacity: 1;
+  }
+  /* It stands below the picture from the first moment, and gives way only to the last words. */
+  .stage:not([data-at="niche"]) .about {
+    opacity: 1;
+    visibility: visible;
+  }
+  .tag {
+    left: calc(var(--ox, 0px) + var(--nx) * var(--s, 0) * 1px);
+    top: calc(var(--oy, 0px) + var(--ny) * var(--s, 0) * 1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chips[data-on] .tag[data-calls] .swatch i + i {
+    animation: none;
+  }
+  .said,
+  .was {
+    animation-duration: 0.01s;
+  }
+  .line,
+  .line[data-on],
+  .shade,
+  .about,
+  .tools,
+  .close > *,
+  .close[data-on] > *,
+  .word,
+  .tag,
+  .chips[data-on] .tag[data-hung],
+  .swatch i,
+  .offer,
+  .chip::before,
+  .brush span {
+    transition: none;
+  }
+}
