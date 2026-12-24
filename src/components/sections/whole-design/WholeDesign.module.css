@@ -20,7 +20,8 @@
   --fr-band: 12px;
   /* Inside the rulers, with a margin: where the sheet's content may begin. */
   --fr-inner: calc(var(--fr-inset) + var(--fr-band) + 20px);
-  --fs-phrase: clamp(1.6rem, 0.85rem + 2.55vw, 3.6rem);
+  /* The phrases, at the size of the interiors' last words ("One studio. One team. Start to finish."). */
+  --fs-phrase: max(5.9vw, 10.49svh);
   /* The frame's line. */
   --wd-line: color-mix(in srgb, var(--wd-ink) 22%, transparent);
   /* The pinned plan's width, and the height of its centre on the screen. It is placed by
@@ -163,21 +164,26 @@
   left: calc(var(--fr-band) - 4px);
 }
 
-/* The phrases: a drawing sheet's title lettering, in GT America Medium (Ivar is supplied in
-   Light only, and the owner asked for weight here). */
+/* The phrases: in Ivar, set as the interiors' last words are (the owner, 2026-12-24). */
 .phrases {
   display: grid;
   justify-items: center;
-  gap: 0.35em;
   margin: 0;
-  font-family: var(--font-sans);
+  font-family: var(--font-display);
   font-size: var(--fs-phrase);
-  font-weight: 500;
-  line-height: 0.95;
-  letter-spacing: -0.012em;
+  font-weight: 300;
+  font-synthesis: none;
+  line-height: 1.02;
+  letter-spacing: -0.022em;
+  word-spacing: 0.06em; /* four short words on one line: a little air between them */
   text-align: center;
-  text-transform: uppercase;
   color: var(--wd-ink);
+}
+/* Taller than wide: again the last words' own size there, and never wider than the sheet. */
+@media (max-aspect-ratio: 135/100) {
+  .section {
+    --fs-phrase: min(11.8vw, 8.8svh - 19px, 7rem);
+  }
 }
 
 .phrase {

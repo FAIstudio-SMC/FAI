@@ -440,7 +440,6 @@ export function LoftWalk({ contactHref = "#consultation" }: { contactHref?: stri
   const [loft, dining] = [stations[1], stations[2]];
   /** The one tag that stands open: what is pointed at, or was touched last here, or else what changed here by itself. */
   const invites = over ?? tagged ?? (place.chips.some((c) => c.id === active) ? active : place.turn[0]?.[0]);
-  const lounge = palette.lounge === "found" ? "cognac" : palette.lounge;
 
   return (
     <section ref={sectionRef} id="interiors" className={styles.section} data-tone="dark" aria-labelledby="interiors-title">
@@ -573,10 +572,9 @@ export function LoftWalk({ contactHref = "#consultation" }: { contactHref?: stri
             data-on={shown === LAST || undefined}
           >
             <h3 className={styles.last}>
-              <span>{copy.close[0]} </span>
-              <span>
-                {copy.close[1]} <Word text={lounge} />.
-              </span>
+              {copy.close.map((line) => (
+                <span key={line}>{line} </span>
+              ))}
             </h3>
             <div className={styles.way}>
               <RaceLink

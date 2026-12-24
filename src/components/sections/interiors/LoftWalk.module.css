@@ -453,7 +453,7 @@
     top: calc(var(--room) + 4%);
   }
   .last {
-    font-size: min(12.4vw, 8.4svh, 7rem);
+    font-size: min(12.4vw, 8.8svh - 19px, 7rem); /* three lines and the way in, also on a short phone */
   }
   .way {
     margin-top: clamp(14px, 2.6svh, 26px);

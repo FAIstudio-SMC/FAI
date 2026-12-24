@@ -39,7 +39,7 @@
   overflow: visible;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.2;
+  stroke-width: var(--chevron, 1.2);
   stroke-linecap: round;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;

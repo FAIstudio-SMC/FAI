@@ -139,7 +139,7 @@ export const stations: readonly Station[] = [
 export type Palette = Record<ThingId, Shade>;
 export const asFound = () => Object.fromEntries(things.map((t) => [t.id, t.native])) as Palette;
 
-/** The house in a sentence: what "Begin with this room" takes along. */
+/** The house in a sentence: what "Begin yours now" takes along. */
 export const brief = (p: Palette) =>
   `Interiors: ${things
     .filter((t) => p[t.id] !== "found")
@@ -149,9 +149,9 @@ export const brief = (p: Palette) =>
 export const copy = {
   label: "Interiors",
   lead: "Interiors and furniture, designed around the way you live.",
-  /** Over the dark timber, at the end of the walk; the colour is the one the lounge chairs were given. */
-  close: ["It began with", "a chair in"],
-  cta: "Begin with this room",
+  /** Over the dark timber, at the end of the walk: a line each. */
+  close: ["One studio.", "One team.", "Start to finish."],
+  cta: "Begin yours now",
   note: "Visualisation",
   palette: "Colours",
 };

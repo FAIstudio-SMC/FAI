@@ -3,7 +3,7 @@
 import { useRef } from "react";
 
 import { BrandLogo } from "@/components/brand/BrandLogo";
-import { loftPictures } from "@/components/sections/interiors/loft-pictures";
+import { residencePictures } from "@/components/sections/interiors/residence-pictures";
 import { EASE_LIFT, EASE_SETTLE, gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 
 import styles from "./OpeningSequence.module.css";
@@ -63,7 +63,7 @@ function readiness(photo: HTMLElement | null, onShare: (share: number) => void):
   return Promise.all([
     fonts.then(() => tell("fonts", 1)),
     image.then(() => tell("photo", 1)),
-    loftPictures((share) => tell("rooms", share)),
+    residencePictures((share) => tell("rooms", share)),
   ]);
 }
 
@@ -116,7 +116,7 @@ export function OpeningSequence() {
     // Slow device: CSS already owns (or is about to start) the choreography.
     // Let it finish undisturbed, then release the page.
     if (elapsed() > TAKEOVER_CUTOFF_MS) {
-      void loftPictures(); // behind the opening, not holding it
+      void residencePictures(); // behind the opening, not holding it
       const timer = window.setTimeout(finish, CSS_END_MS - elapsed() + 120);
       return () => window.clearTimeout(timer);
     }
