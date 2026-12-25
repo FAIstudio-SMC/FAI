@@ -57,7 +57,7 @@ export function StudioStatement() {
       </div>
     </section>
     {/* The tower study that followed here is kept whole as <TowerStudy /> (./TowerStudy.tsx), for another
-        page; on the homepage Line House (LineToPlaceMotion, app/page.tsx) took its place. */}
+        page; on the homepage Line House (experiences/line-house, app/page.tsx) took its place. */}
     </>
   );
 }

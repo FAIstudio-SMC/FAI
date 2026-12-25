@@ -1,7 +1,7 @@
 import { SiteFooter } from "@/components/footer/SiteFooter";
 import { SiteHeader } from "@/components/header/SiteHeader";
 import { HeroCover } from "@/components/hero/HeroCover";
-import { LineToPlaceMotion } from "@/components/experiences/line-to-place/motion/LineToPlaceMotion";
+import { LineHouse } from "@/components/experiences/line-house/LineHouse";
 import { OpeningSequence } from "@/components/intro/OpeningSequence";
 import { ScrollChoreography } from "@/components/motion/ScrollChoreography";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
@@ -20,8 +20,8 @@ export default function Home() {
       <main id="main" tabIndex={-1}>
         <HeroCover />
         <StudioStatement />
-        {/* Line House: from a line to a place (an unbuilt concept; it says so at its close). */}
-        <LineToPlaceMotion variant="home" />
+        {/* Line House: from a line to a place (a concept; it says so at its close). The earlier house is kept: experiences/line-to-place. */}
+        <LineHouse />
         {/* Right there with you, for the whole design: uncovered by Line House, a plan built and furnished. */}
         <WholeDesign />
         <ArchitectureShowcase />

@@ -59,6 +59,8 @@ export interface SettleOptions {
    * until it is in. Asked for the stop on the way down (1) or up (-1).
    */
   arriving?: (way: 1 | -1) => number;
+  /** How long (s) the page holds at most for a scene that is still arriving. */
+  patience?: number;
   /**
    * Where the page goes from the soft stop (px). A new scroll made while the scene is still arriving is
    * not lost: the scene completes, stands for a moment, and the page goes on by itself.
@@ -94,7 +96,7 @@ export function restRule(rests: number[], commit: number) {
 }
 
 /** Starts the settle; returns its cleanup. */
-export function settleScroll({ trigger, range, toScore, toScroll, target, stop, back, within, dwell = false, arriving, onward }: SettleOptions) {
+export function settleScroll({ trigger, range, toScore, toScroll, target, stop, back, within, dwell = false, arriving, patience = 1.6, onward }: SettleOptions) {
   let lenis: Lenis | null = null;
   const off = process.env.NODE_ENV !== "production" && new URLSearchParams(window.location.search).get("settle") === "0";
   const pos = { y: 0 };
@@ -149,7 +151,7 @@ export function settleScroll({ trigger, range, toScore, toScroll, target, stop, 
       else release();
     })
     .pause();
-  const giveUp = gsap.delayedCall(1.6, release).pause();
+  const giveUp = gsap.delayedCall(patience, release).pause();
   const glide = (to: number, y0: number, v0: number, onDone?: () => void) => {
     const d = to - y0;
     const T = Math.min(1.6, Math.max(0.5, 0.45 + (0.9 * Math.abs(d)) / window.innerHeight));

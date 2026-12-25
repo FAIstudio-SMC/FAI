@@ -44,6 +44,8 @@ const SET_OFF = 0.06;
 const FLOODED = 3.7;
 const RESTS = [-1, 0, 1, 2, 3, 4, END];
 const COMMIT = 0.1;
+/** The same for the curtain, at most (px): a notch is 100. */
+const LIFT = 45;
 /** From the spread to the chapter below (over a screen of scroll), less: any one notch goes on. */
 const COMMIT_ON = 0.05;
 /** The sheet rises at this fraction of the scroll's speed while it is uncovered (the footer's). */
@@ -334,12 +336,14 @@ export function WholeDesign() {
         // The chapter below, at the top of the screen (px): the rest after the spread.
         const nextChapter = () => trigger.end + window.innerHeight + root.getBoundingClientRect().bottom - track.getBoundingClientRect().bottom;
         const rest = restRule(RESTS, COMMIT);
+        // The curtain lifts for one notch of a wheel, on a screen of any height.
+        const lift = (t: number, direction: number) => restRule([-1, 0], Math.min(COMMIT, LIFT / window.innerHeight))(t, direction);
         const stopSettling = settleScroll({
           trigger,
           range: () => [trigger.start, nextChapter()],
           toScore,
           toScroll,
-          target: (t, direction) => (t > END + 1e-3 ? restRule([END, toScore(nextChapter())], COMMIT_ON) : rest)(t, direction),
+          target: (t, direction) => (t > END + 1e-3 ? restRule([END, toScore(nextChapter())], COMMIT_ON) : t < -1e-3 ? lift : rest)(t, direction),
           stop: END,
           dwell: true,
           arriving: () => (shown && beat ? Math.min(1, beat.time() / 1.1) : 0),

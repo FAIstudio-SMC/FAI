@@ -1,0 +1,240 @@
+/*
+ * Line House: a held stage. One picture fills it (drawn, then photographed), the words stand round it.
+ */
+.section {
+  --page: #f9f5ef;
+  --edge: clamp(24px, 3.4vw, 56px);
+  /* As in LineHouse.tsx: six legs and what is left after the last. */
+  --leg: 0.62;
+  --tail: 0.34;
+  --tuck: 20svh;
+  position: relative;
+  /* The curtain: it lies over the next chapter's sheet and lifts away from it (WholeDesign, which casts its shadow). */
+  z-index: 1;
+  color: var(--c-ink);
+  background: var(--page);
+}
+
+.track {
+  position: relative;
+  height: calc(100svh + var(--tuck) + (6 * var(--leg) + var(--tail)) * 100svh);
+}
+
+/* With a mouse the page waits for the ending by itself, and the next scroll leaves it at once. (Touch cannot be held:
+   there the longer stretch keeps a quick swipe from passing it.) */
+@media (hover: hover) and (pointer: fine) {
+  .section {
+    --tail: 0;
+  }
+}
+
+/* The blank sheet is tucked a little way under the studio statement's foot, so the word is written soon after it. */
+@media (prefers-reduced-motion: no-preference) {
+  .section:not([data-fallback]) {
+    margin-top: calc(-1 * var(--tuck));
+  }
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+.section[data-ready] .canvas {
+  opacity: 1;
+}
+
+.still {
+  display: none;
+}
+
+.still img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+
+/* --- The words on the drawing ------------------------------------------- */
+.captions {
+  position: absolute;
+  z-index: 2;
+  bottom: var(--edge);
+  left: var(--gutter);
+  display: grid;
+  width: min(16.5rem, calc(100% - 2 * var(--gutter)));
+  pointer-events: none;
+}
+
+.caption {
+  grid-area: 1 / 1;
+  align-self: end;
+  margin: 0;
+  color: var(--c-ink);
+  text-wrap: balance;
+}
+
+/* A phone on its side: a slim column, clear of the drawing. */
+@media (max-height: 30rem) and (min-aspect-ratio: 1/1) {
+  .captions {
+    width: 8.25rem;
+  }
+
+  .caption {
+    font-size: 0.9375rem;
+  }
+}
+
+.cue {
+  position: absolute;
+  z-index: 2;
+  right: var(--gutter);
+  bottom: var(--edge);
+  margin: 0;
+  color: var(--c-taupe);
+  pointer-events: none;
+}
+
+.section:not([data-ready]) :is(.caption, .cue, .end, .way) {
+  visibility: hidden;
+}
+
+/* --- The end ------------------------------------------------------------ */
+/* Under the words the garden is a little deeper: only there, the house keeps its light. */
+.shade {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(50% 48% at 12% 103%, rgb(17 20 14 / 0.84), rgb(17 20 14 / 0.7) 40%, rgb(17 20 14 / 0.3) 68%, transparent),
+    radial-gradient(44% 40% at 91% 102%, rgb(17 20 14 / 0.84), rgb(17 20 14 / 0.7) 38%, rgb(17 20 14 / 0.3) 68%, transparent);
+  visibility: hidden;
+}
+
+.end {
+  position: absolute;
+  z-index: 2;
+  bottom: var(--edge);
+  left: var(--gutter);
+  color: var(--c-champagne-light); /* as the way on beside it; the words in the sky stay white */
+  pointer-events: none;
+}
+
+.said {
+  margin: 0 0 0.7rem;
+}
+
+.credit {
+  margin: 0;
+  text-shadow: 0 0 3px rgb(12 16 10 / 0.5), 0 0 14px rgb(12 16 10 / 0.6);
+  text-wrap: balance;
+}
+
+.way {
+  position: absolute;
+  z-index: 4;
+  right: var(--gutter);
+  bottom: calc(var(--edge) - 0.5rem); /* its words on the credit's line */
+  color: var(--c-on-dark);
+}
+
+.way a {
+  color: var(--c-champagne-light);
+  white-space: nowrap;
+}
+
+@media (max-aspect-ratio: 9/10) {
+  .captions {
+    bottom: calc(var(--edge) + 2.6rem);
+  }
+
+  .cue {
+    right: auto;
+    left: var(--gutter);
+  }
+
+  .shade {
+    background: linear-gradient(to top, rgb(17 20 14 / 0.74), rgb(17 20 14 / 0.58) 17%, transparent 38%);
+  }
+
+  .end {
+    right: var(--gutter);
+    bottom: calc(var(--edge) + 3.3rem);
+  }
+
+  .way {
+    right: auto;
+    left: var(--gutter);
+  }
+}
+
+/* --- Without the story --------------------------------------------------- */
+.section[data-fallback] .track {
+  height: 100svh;
+}
+
+.section[data-fallback] :is(.canvas, .captions, .cue) {
+  display: none;
+}
+
+.section[data-fallback] .still {
+  display: block;
+}
+
+.section[data-fallback] :is(.end, .way) {
+  visibility: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    height: 100svh;
+  }
+
+  .canvas,
+  .captions,
+  .cue {
+    display: none;
+  }
+
+  .still {
+    display: block;
+  }
+
+  .section:not([data-ready]) :is(.end, .way) {
+    visibility: visible;
+  }
+}
+
+@media (scripting: none) {
+  .track {
+    height: 100svh;
+  }
+
+  .canvas,
+  .captions,
+  .cue {
+    display: none;
+  }
+
+  .still {
+    display: block;
+  }
+
+  .section:not([data-ready]) :is(.end, .way) {
+    visibility: visible;
+  }
+}
