@@ -1,0 +1,535 @@
+/*
+ * The visitor's looks, in the corner of the room: the heart that keeps one, the small print that leads back
+ * to them, and the looks themselves. Written as the legends are: white, light, with a shade of its own.
+ */
+.looks {
+  --top: clamp(18px, 3.4svh, 34px);
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 100%;
+  font: 300 clamp(12.5px, 0.3vw + 8.9px, 15.5px) / 1 var(--font-sans);
+  color: #fff;
+  pointer-events: none;
+}
+/* The corner falls into shade, so that white can be read on the stone. */
+.looks::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: min(100%, 34em + var(--gutter));
+  height: 15em;
+  background: radial-gradient(farthest-side at 100% 0, rgb(20 11 6 / 0.72), rgb(20 11 6 / 0.5) 42%, rgb(20 11 6 / 0.16) 74%, transparent);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.looks[data-on]::before {
+  opacity: 1;
+  transition: opacity 0.8s 0.25s;
+}
+
+.bar {
+  position: absolute;
+  top: var(--top);
+  right: var(--gutter);
+  display: flex;
+  align-items: center;
+  gap: 1.35em;
+  min-height: 2.1em; /* the print's: the heart does not move when the first one comes */
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s, visibility 0s 0.4s, translate 0.7s var(--ease-out);
+}
+.looks[data-on] .bar {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.8s 0.25s, visibility 0s 0.25s, translate 0.7s var(--ease-out);
+}
+/* Below the header, while it is out. */
+.looks[data-under] :is(.bar, .tray) {
+  translate: 0 var(--header-h);
+}
+
+/* ---- The heart ---------------------------------------------------------------------------- */
+.save {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+/* A generous place to touch. */
+:is(.save, .album)::after {
+  content: "";
+  position: absolute;
+  inset: -14px -9px;
+}
+.words {
+  display: grid;
+  justify-items: end;
+  text-shadow: 0 0 2px rgb(20 12 6 / 0.75), 0 0 8px rgb(20 12 6 / 0.6);
+}
+/* The words turn over, as the header's names do. */
+.words > span {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+  opacity: 0;
+  translate: 0 0.8em;
+  transition: opacity 0.3s, translate 0.55s var(--ease-out);
+}
+.save:not([data-says]) [data-word="save"],
+.save[data-says="saved"] [data-word="saved"],
+.save[data-says="same"] [data-word="same"] {
+  opacity: 1;
+  translate: none;
+}
+.save[data-says] [data-word="save"] {
+  translate: 0 -0.8em;
+}
+.heart {
+  flex: none;
+  width: 1.62em;
+  height: 1.62em;
+  max-width: none;
+  overflow: visible;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 1.5px rgb(20 12 6 / 0.7));
+}
+.line {
+  stroke: #fff;
+  stroke-width: 1.6;
+  transition: stroke 0.35s;
+}
+.fill {
+  fill: var(--c-champagne);
+  transform: scale(0);
+  transform-origin: 12px 12.6px;
+  transition: transform 0.45s var(--ease-in-out);
+}
+.beat {
+  transform-origin: 12px 12.6px;
+}
+.save:hover .line {
+  stroke: var(--c-champagne);
+}
+.save[data-says] {
+  .line {
+    stroke: var(--c-champagne);
+  }
+  .fill {
+    transform: none;
+    transition: transform 0.38s cubic-bezier(0.3, 1.5, 0.5, 1) 0.07s;
+  }
+  .beat {
+    animation: beat 0.62s linear;
+  }
+}
+/* Kept already: only a nod. */
+.save[data-says="same"] .beat {
+  animation-name: nod;
+}
+/* Something in the house is the visitor's now: it asks, twice. */
+.save[data-asks] .beat {
+  animation: ask 1s var(--ease-in-out) 0.9s 2;
+}
+@keyframes beat {
+  0% {
+    transform: none;
+  }
+  14% {
+    transform: scale(0.72);
+  }
+  44% {
+    transform: scale(1.24);
+  }
+  70% {
+    transform: scale(0.95);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes nod {
+  30% {
+    transform: scale(0.86);
+  }
+}
+@keyframes ask {
+  35% {
+    transform: scale(1.2);
+  }
+}
+/* Fine golden lines leave the heart, and between them a dot of each colour in the house. */
+.ray {
+  stroke: var(--c-champagne);
+  stroke-width: 1.5;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  animation: ray 0.72s cubic-bezier(0.2, 0.7, 0.3, 1) 0.17s;
+}
+.dot {
+  fill: var(--c);
+  stroke: rgb(255 255 255 / 0.7);
+  stroke-width: 0.45;
+  opacity: 0;
+  animation: dot 0.86s cubic-bezier(0.2, 0.7, 0.3, 1) 0.2s;
+}
+@keyframes ray {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  45% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: -1;
+    opacity: 0;
+  }
+}
+@keyframes dot {
+  0% {
+    transform: translateY(9px);
+    opacity: 1;
+  }
+  60% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-1.5px);
+    opacity: 0;
+  }
+}
+
+/* ---- The way back to them: the last one, as a small print ---------------------------------- */
+.album {
+  position: relative;
+  width: 3.1em;
+  height: 2.1em;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.print,
+.album[data-more]::before {
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid #fff;
+  background: #2b1c12;
+  box-shadow: 0 1px 6px rgb(20 12 6 / 0.55);
+}
+.print {
+  overflow: hidden;
+  transition: rotate 0.45s var(--ease-out), border-color 0.3s;
+}
+/* More than one: another lies under it. */
+.album[data-more]::before {
+  content: "";
+  rotate: -7deg;
+  opacity: 0.8;
+  transition: rotate 0.45s var(--ease-out);
+}
+.album[data-more]:hover::before {
+  rotate: -11deg;
+}
+.album:hover .print {
+  rotate: 3deg;
+}
+.album[aria-expanded="true"] .print {
+  border-color: var(--c-champagne);
+}
+.print img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* It comes from the heart. */
+.print[data-new] {
+  animation: arrive 0.75s var(--ease-out) 0.2s backwards;
+}
+.mark[data-new] {
+  animation: mark 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) 0.72s backwards;
+}
+@keyframes mark {
+  from {
+    transform: scale(0);
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateX(9em) scale(0.2);
+  }
+  30% {
+    opacity: 1;
+  }
+}
+.mark {
+  position: absolute;
+  right: -0.5em;
+  bottom: -0.45em;
+  width: 1.05em;
+  height: 1.05em;
+  overflow: visible;
+  fill: var(--c-champagne);
+  stroke: #1a100a;
+  stroke-width: 3;
+  paint-order: stroke;
+  stroke-linejoin: round;
+}
+
+/* ---- The looks ------------------------------------------------------------------------------ */
+.tray {
+  position: absolute;
+  top: calc(var(--top) + 3.5em);
+  right: var(--gutter);
+  display: flex;
+  flex-direction: column;
+  width: clamp(268px, 22.5vw, 380px);
+  max-height: calc(100% - var(--top) - 3.5em - var(--header-h) - 18px);
+  background: #1a100a;
+  box-shadow: 0 0 0 1px rgb(247 242 234 / 0.13), 0 24px 60px -18px rgb(10 5 2 / 0.75);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-10px);
+  transition: opacity 0.25s, transform 0.25s, visibility 0s 0.25s, translate 0.7s var(--ease-out);
+}
+.tray[data-open] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+  transition: opacity 0.35s, transform 0.6s var(--ease-out), visibility 0s, translate 0.7s var(--ease-out);
+}
+.head {
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  gap: 0.8em;
+  padding: 1.05em 1.15em 0.95em;
+}
+.title {
+  font-family: var(--font-display);
+  font-size: 1.62em;
+  letter-spacing: -0.01em;
+}
+.note {
+  font-size: 0.94em;
+  color: rgb(247 242 234 / 0.72);
+}
+.close {
+  align-self: center;
+  margin-left: auto;
+}
+.close,
+.remove {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: rgb(247 242 234 / 0.85);
+  cursor: pointer;
+  transition: color 0.25s, opacity 0.25s, background-color 0.25s;
+}
+.close::after,
+.remove::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
+:is(.close, .remove):hover {
+  color: var(--c-champagne);
+}
+:is(.close, .remove) svg {
+  width: 9px;
+  height: 9px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+/* The newest large, the ones before it in pairs. */
+.list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.05em 0.85em;
+  margin: 0;
+  padding: 4px 1.15em 1.2em; /* room for the frame round the one that is on */
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  list-style: none;
+  touch-action: pan-x pan-y;
+}
+.list::-webkit-scrollbar {
+  display: none;
+}
+.look {
+  position: relative;
+  min-width: 0;
+}
+.look:first-child {
+  grid-column: 1 / -1;
+}
+.tray[data-open] .look {
+  animation: lay 0.6s var(--ease-out) calc(0.06s + var(--n) * 45ms) backwards;
+}
+@keyframes lay {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.wear {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.sheet {
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #2b1c12;
+  outline: 1.5px solid transparent;
+  transition: outline-color 0.3s, outline-offset 0.4s var(--ease-out);
+}
+.sheet img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 0.9s var(--ease-out);
+}
+.wear:hover .sheet img {
+  scale: 1.035;
+}
+/* The one the house has on. */
+.wear[aria-pressed="true"] .sheet {
+  outline-color: var(--c-champagne);
+  outline-offset: 2px;
+}
+.name {
+  display: block;
+  margin-top: 0.75em;
+  overflow: hidden;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: rgb(247 242 234 / 0.92);
+}
+.wear[aria-pressed="true"] .name {
+  color: var(--c-champagne-light);
+}
+.remove {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: rgb(26 16 10 / 0.72);
+}
+@media (hover: hover) and (pointer: fine) {
+  .remove {
+    opacity: 0;
+  }
+  .look:is(:hover, :focus-within) .remove {
+    opacity: 1;
+  }
+}
+
+:is(.save, .album, .wear, .close, .remove):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 5px;
+}
+:is(.wear, .close, .remove):focus-visible {
+  outline-offset: 2px;
+}
+
+/* It ends above the strip: the colours stay within reach. */
+@media (min-aspect-ratio: 135/100) and (min-height: 481px) {
+  .tray {
+    max-height: calc(100% - var(--top) - 3.5em - var(--header-h) - clamp(30px, 5.4svh, 56px) - 1.34 * clamp(26px, 2.35vw, 40px) - 16px);
+  }
+}
+
+/* ---- Narrow: the looks lie where the words are, side by side; the room above them stays in view ---- */
+@media (max-aspect-ratio: 135/100) {
+  .looks {
+    font-size: 14px;
+  }
+  .tray {
+    inset: 66% 0 0; /* the words' part of the stage: see --room */
+    width: auto;
+    max-height: none;
+    background: #1a100a;
+    box-shadow: 0 -1px 0 rgb(247 242 234 / 0.13);
+    transform: translateY(14px);
+  }
+  .looks[data-under] .tray {
+    translate: none;
+  }
+  .head {
+    padding: 1.15em var(--gutter) 0.9em;
+  }
+  .list {
+    display: flex;
+    flex: 1;
+    gap: 14px;
+    min-height: 0;
+    padding: 4px var(--gutter) clamp(16px, 2.4svh, 28px);
+    overflow: auto hidden;
+  }
+  .look {
+    flex: none;
+    height: 100%;
+    max-height: 210px;
+    aspect-ratio: 3 / 2.12;
+  }
+  .wear {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .sheet {
+    flex: 1;
+    min-height: 0;
+    aspect-ratio: auto;
+  }
+  .name {
+    flex: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .looks *,
+  .looks *::before {
+    animation: none;
+    transition: none;
+  }
+}

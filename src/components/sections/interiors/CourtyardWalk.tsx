@@ -6,14 +6,16 @@ import type { CSSProperties, MouseEvent as ReactMouseEvent, PointerEvent as Reac
 import { ChapterLabel } from "@/components/ui/ChapterLabel";
 import { RaceLink } from "@/components/ui/RaceLink";
 import { asFound, brief, colourOf, colours, copy, plain, RIM, stations, thingOf } from "@/content/courtyard";
-import type { ColourId, Palette, Shade, Station, Thing, ThingId } from "@/content/courtyard";
+import type { ColourId, Palette, Room, Shade, Station, Thing, ThingId } from "@/content/courtyard";
 import { withBase } from "@/lib/base-path";
 import { cx } from "@/lib/cx";
 import { FULL_MOTION, gsap, prefersReducedMotion, ScrollTrigger } from "@/lib/gsap";
 import { restRule, settleScroll } from "@/lib/scroll-settle";
 
+import type { Look } from "./courtyard-looks";
 import { CourtyardStage } from "./courtyard-stage";
 import styles from "./CourtyardWalk.module.css";
+import { SavedLooks } from "./SavedLooks";
 
 /*
  * Interiors: one walk through the courtyard house, in the visitor's colours, in a single take.
@@ -27,7 +29,10 @@ import styles from "./CourtyardWalk.module.css";
  * - In the room and at the table everything that can change has its legend: a white line, a circle in its
  *   colour, its name. One or two change in front of the visitor. Then it is theirs: touch a thing (or its
  *   circle) and it takes the next colour on the strip; a colour taken from the strip goes on what was touched
- *   last, and on the next thing touched. It is one house: what is chosen in one place is seen from every other.
+ *   last, and on the next thing touched there. Each room has its own colours: what is chosen in one leaves the
+ *   other as it is (and is seen from it, through the doorway).
+ * - A look the visitor likes is kept with the heart in the corner, for the room it was made in, and can be put on
+ *   again (SavedLooks.tsx).
  * - The scroll only says where to: the camera goes there at its own pace, and turns round at any moment.
  *   The page holds at each place for one scroll; the next goes on.
  *
@@ -58,9 +63,13 @@ const ease = (a: number, b: number, v: number) => {
 
 const swatchOf = (t: Thing, c: Shade) => (c === "found" || (c === t.native && t.shows) ? t.shows! : colourOf(c)[t.matter]);
 const nextOf = (id: ColourId) => colours[(colours.findIndex((c) => c.id === id) + 1) % colours.length].id;
-type Said = Record<"living" | "dining", ColourId>;
+/** The colour each room's line says. */
+type Said = Record<Room, ColourId>;
 const firstSaid = (): Said => ({ living: "oxblood", dining: "cognac" });
-const worded = (s: Station): s is Station & { id: keyof Said } => s.id === "living" || s.id === "dining";
+/** The colour last used in a room, and whether it was taken from the strip (and so is still to be put on something). */
+type Hand = { id: ColourId; taken: boolean };
+const firstHands = (): Record<Room, Hand> => ({ living: { id: "sage", taken: false }, dining: { id: "sage", taken: false } });
+const worded = (s: Station): s is Station & { id: Room } => s.id === "living" || s.id === "dining";
 
 /** The word that changes: painted over, left to right, as the thing it names is. */
 function Word({ text }: { text: string }) {
@@ -100,8 +109,7 @@ export function CourtyardWalk({ contactHref = "#consultation" }: { contactHref?:
   const [shown, setShown] = useState<number | null>(0);
   /** The thing touched last, room by room. */
   const [active, setActive] = useState<Partial<Record<Station["id"], ThingId>>>({});
-  /** The colour last used, and whether it was taken from the strip (and so is still to be put on something). */
-  const [hand, setHand] = useState<{ id: ColourId; taken: boolean }>({ id: "sage", taken: false });
+  const [hands, setHands] = useState(firstHands);
   const [hung, setHung] = useState<readonly string[]>([]);
   const [over, setOver] = useState<ThingId | null>(null);
   const [live, setLive] = useState(true);
@@ -132,8 +140,10 @@ export function CourtyardWalk({ contactHref = "#consultation" }: { contactHref?:
     if (paletteRef.current[id] === to) return;
     paletteRef.current = { ...paletteRef.current, [id]: to };
     setPalette(paletteRef.current);
-    if (worded(at)) setSaid((s) => ({ ...s, [at.id]: to }));
-    setHand({ id: to, taken: false });
+    if (worded(at)) {
+      setSaid((s) => ({ ...s, [at.id]: to }));
+      setHands((h) => ({ ...h, [at.id]: { id: to, taken: false } }));
+    }
     engine.current?.colour(id, to, at, point);
   }, []);
 
@@ -154,6 +164,7 @@ export function CourtyardWalk({ contactHref = "#consultation" }: { contactHref?:
 
   /** What a touch leaves on a thing: the colour just taken from the strip, or else the next one along it. */
   const offer = (id: ThingId): ColourId => {
+    const hand = hands[thingOf(id).room];
     let c = hand.taken ? hand.id : nextOf(hand.id);
     if (palette[id] === c) c = nextOf(c);
     return c;
@@ -171,9 +182,22 @@ export function CourtyardWalk({ contactHref = "#consultation" }: { contactHref?:
     takeOver();
     setActive((a) => ({ ...a, [place.id]: held }));
     change(place, held, id);
-    if (worded(place)) setSaid((s) => ({ ...s, [place.id]: id }));
-    setHand({ id, taken: true });
+    if (worded(place)) {
+      setSaid((s) => ({ ...s, [place.id]: id }));
+      setHands((h) => ({ ...h, [place.id]: { id, taken: true } }));
+    }
   };
+
+  /** A look kept earlier is put on: its room at once, each thing from its own place. The other room stays as it is. */
+  const wear = (look: Look) => {
+    takeOver();
+    paletteRef.current = { ...paletteRef.current, ...look.palette };
+    setPalette(paletteRef.current);
+    setSaid((s) => ({ ...s, [look.room]: look.said }));
+    setHands((h) => ({ ...h, [look.room]: { id: look.said, taken: false } }));
+    engine.current?.wear(look.palette, place);
+  };
+  const picture = useCallback(async (room: Room, p: Partial<Palette>) => (await engine.current?.picture(room, { ...paletteRef.current, ...p })) ?? null, []);
 
   // The stage, the visitor's place in it, and what happens by itself.
   useEffect(() => {
@@ -334,7 +358,7 @@ export function CourtyardWalk({ contactHref = "#consultation" }: { contactHref?:
       setPalette(paletteRef.current);
       setSaid(firstSaid());
       setHung([]);
-      setHand({ id: "sage", taken: false });
+      setHands(firstHands());
       s?.reset(paletteRef.current);
     };
 
@@ -525,7 +549,7 @@ export function CourtyardWalk({ contactHref = "#consultation" }: { contactHref?:
     const b = canvasRef.current!.getBoundingClientRect();
     return [e.clientX - b.left, e.clientY - b.top] as const;
   };
-  const onControl = (e: { target: EventTarget }) => !!(e.target as Element).closest("button, a");
+  const onControl = (e: { target: EventTarget }) => !!(e.target as Element).closest("button, a, [data-looks]");
   const out = shown === here;
 
   const onMove = (e: ReactPointerEvent) => {
@@ -703,6 +727,16 @@ export function CourtyardWalk({ contactHref = "#consultation" }: { contactHref?:
               </div>
             </div>
           </div>
+
+          <SavedLooks
+            room={out && worded(place) ? place.id : null}
+            palette={palette}
+            said={said}
+            asks={active[place.id] !== undefined}
+            picture={picture}
+            onKeep={takeOver}
+            onWear={wear}
+          />
 
           <p className="sr-only" aria-live="polite">
             {mine && place.chips.length ? `${place.chips.map((c) => `${thingOf(c.id).name}: ${palette[c.id] === "found" ? "as found" : palette[c.id]}`).join(", ")}.` : ""}

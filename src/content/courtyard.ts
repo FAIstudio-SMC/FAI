@@ -14,10 +14,13 @@ export type { ColourId, Shade };
 
 type Matter = "cloth" | "hide" | "wool" | "stone";
 
-/** What can change. A thing is the same thing in every view: one house, one choice. */
-export type ThingId = "art" | "sofa" | "table" | "rug" | "chairs" | "curtains" | "branches" | "dining" | "dtable" | "side";
+/** The rooms with things to change. Each has its own colours: what is chosen in one leaves the other as it is. */
+export type Room = "living" | "dining";
+/** What can change. A thing is the same thing in every view, also when it is seen from the other room. */
+export type ThingId = "art" | "sofa" | "table" | "rug" | "chairs" | "curtains" | "drapes" | "branches" | "dining" | "dtable" | "side";
 export interface Thing {
   id: ThingId;
+  room: Room;
   name: string;
   matter: Matter;
   /** The colour it has in the pictures, and how its legend shows that. */
@@ -27,16 +30,17 @@ export interface Thing {
   take: readonly [number, number, number, number];
 }
 export const things: readonly Thing[] = [
-  { id: "art", name: "Painting", matter: "hide", native: "oxblood", take: [0.2, 0.95, 0.46, 520] },
-  { id: "sofa", name: "Sofa", matter: "cloth", native: "chalk", take: [0.3, 1, 1, 1150] },
-  { id: "table", name: "Marble table", matter: "stone", native: "cognac", shows: "#a07a5c", take: [0.55, 0.9, 1, 420] },
-  { id: "rug", name: "Rug", matter: "wool", native: "clay", take: [0.35, 0.9, 0.9, 900] },
-  { id: "chairs", name: "Armchairs", matter: "hide", native: "oxblood", take: [0.15, 1, 0.62, 860] },
-  { id: "curtains", name: "Curtains", matter: "cloth", native: "chalk", take: [0.35, 0.95, 0.8, 640] },
-  { id: "branches", name: "Branches", matter: "hide", native: "oxblood", take: [0.15, 0.9, 1, 330] },
-  { id: "dining", name: "Dining chairs", matter: "hide", native: "cognac", take: [0.15, 0.95, 0.9, 900] },
-  { id: "dtable", name: "Dining table", matter: "stone", native: "cognac", shows: "#5f3a26", take: [0.3, 0.85, 0.42, 620] },
-  { id: "side", name: "Dresser", matter: "stone", native: "cognac", shows: "#5c3720", take: [0.3, 0.95, 0.5, 420] },
+  { id: "art", room: "living", name: "Painting", matter: "hide", native: "oxblood", take: [0.2, 0.95, 0.46, 520] },
+  { id: "sofa", room: "living", name: "Sofa", matter: "cloth", native: "chalk", take: [0.3, 1, 1, 1150] },
+  { id: "table", room: "living", name: "Marble table", matter: "stone", native: "cognac", shows: "#a07a5c", take: [0.55, 0.9, 1, 420] },
+  { id: "rug", room: "living", name: "Rug", matter: "wool", native: "clay", take: [0.35, 0.9, 0.9, 900] },
+  { id: "chairs", room: "living", name: "Armchairs", matter: "hide", native: "oxblood", take: [0.15, 1, 0.62, 860] },
+  { id: "curtains", room: "living", name: "Curtains", matter: "cloth", native: "chalk", take: [0.35, 0.95, 0.8, 640] },
+  { id: "drapes", room: "dining", name: "Curtains", matter: "cloth", native: "chalk", take: [0.35, 0.95, 0.8, 640] },
+  { id: "branches", room: "dining", name: "Branches", matter: "hide", native: "oxblood", take: [0.15, 0.9, 1, 330] },
+  { id: "dining", room: "dining", name: "Dining chairs", matter: "hide", native: "cognac", take: [0.15, 0.95, 0.9, 900] },
+  { id: "dtable", room: "dining", name: "Dining table", matter: "stone", native: "cognac", shows: "#5f3a26", take: [0.3, 0.85, 0.42, 620] },
+  { id: "side", room: "dining", name: "Dresser", matter: "stone", native: "cognac", shows: "#5c3720", take: [0.3, 0.95, 0.5, 420] },
 ];
 export const thingOf = (id: ThingId) => things.find((t) => t.id === id)!;
 
@@ -108,7 +112,7 @@ export const stations: readonly Station[] = [
     rise: 0.62,
     scale: 1.024,
     chips: [
-      { id: "curtains", at: [236, 452], to: [259, 430] },
+      { id: "drapes", at: [236, 452], to: [259, 430] },
       { id: "branches", at: [978, 400], to: [1001, 378], narrow: { at: [918, 384], to: [941, 362] } },
       { id: "dtable", at: [758, 650], to: [781, 628] },
       { id: "dining", at: [694, 706], to: [717, 684] },
@@ -145,10 +149,12 @@ export const asFound = () => Object.fromEntries(things.map((t) => [t.id, t.nativ
 
 /** The house in a sentence: what "Begin yours now" takes along. */
 export const brief = (p: Palette) =>
-  `Interiors: ${things
-    .filter((t) => p[t.id] !== "found")
-    .map((t) => `${t.name.toLowerCase()} in ${p[t.id]}`)
-    .join(", ")}.`;
+  (["living", "dining"] as const)
+    .map((room) => {
+      const said = things.filter((t) => t.room === room && p[t.id] !== "found").map((t) => `${t.name.toLowerCase()} in ${p[t.id]}`);
+      return `${room === "living" ? "Living" : "Dining"} room: ${said.join(", ")}.`;
+    })
+    .join(" ");
 
 export const copy = {
   label: "Interiors",
@@ -157,4 +163,6 @@ export const copy = {
   close: ["One studio.", "One team.", "Start to", "finish."],
   cta: "Begin yours now",
   palette: "Colours",
+  /** The looks a visitor keeps, each for the room it was made in: for as long as the tab is open, without signing in. */
+  looks: { save: "Save this look", saved: "Saved", same: "Already saved", title: { living: "Your living room", dining: "Your dining room" }, note: "Kept for this visit", close: "Close" },
 };

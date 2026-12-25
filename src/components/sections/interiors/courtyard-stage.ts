@@ -13,7 +13,7 @@
  * Nothing is drawn while nothing changes, but for the fire, while it is in view.
  */
 import { asFound, colourOf, PICTURE, stations, thingOf } from "@/content/courtyard";
-import type { ColourId, Palette, Shade, Station, ThingId } from "@/content/courtyard";
+import type { Palette, Shade, Station, ThingId } from "@/content/courtyard";
 
 import { courtyard, courtyardPicture } from "./courtyard-pictures";
 import type { CourtyardFile, PictureId, SheetId } from "./courtyard-pictures";
@@ -619,7 +619,7 @@ export class CourtyardStage {
   }
 
   // ---- Colour ------------------------------------------------------------------------------------------
-  colour(id: ThingId, to: ColourId, station: Station, at?: Vec2) {
+  colour(id: ThingId, to: Shade, station: Station, at?: Vec2) {
     const chip = station.chips.find((c) => c.id === id);
     this.changes[id] = { from: this.changes[id].to, to, t: 0, at: at ?? chip?.at ?? [PW / 2, PH / 2], in: SEEN[station.id] };
     this.touch(id);
@@ -627,6 +627,72 @@ export class CourtyardStage {
   }
   private touch(id: ThingId) {
     for (const p of LIST) if (this.pics[p] && pic(p).tints[id]) this.pics[p]!.stale = true;
+  }
+
+  /** Several things in other colours: each takes its own from its own place, all at the same time. */
+  wear(p: Partial<Palette>, station: Station) {
+    for (const [id, to] of Object.entries(p) as [ThingId, Shade][]) if (to !== this.changes[id].to) this.colour(id, to, station);
+  }
+  /**
+   * A small picture of a room (a quarter of its photograph's size) as it will be when these colours have dried.
+   * Null: not loaded yet. The walk's own pictures are only borrowed for it, and take their own colours again.
+   * The page never waits for it: it is fetched once the graphics card has it ready.
+   */
+  async picture(id: "living" | "dining", p: Palette): Promise<string | null> {
+    const { gl } = this;
+    const of = SEEN[id];
+    const room = this.pics[of];
+    if (!room || this.dead) return null;
+    const dry = !room.stale && (Object.keys(p) as ThingId[]).every((t) => this.changes[t].t >= 1 && this.changes[t].to === p[t]);
+    if (!dry) {
+      const own = this.changes;
+      this.changes = Object.fromEntries((Object.keys(own) as ThingId[]).map((t) => [t, { from: p[t], to: p[t], t: 1, at: [0, 0], in: null }])) as unknown as Record<ThingId, Change>;
+      this.dyePicture(of);
+      this.changes = own;
+      room.stale = true;
+      this.wake();
+    }
+    const [w, h] = [room.out.w >> 2, room.out.h >> 2];
+    const px = new Uint8Array(w * h * 4);
+    const fb = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, room.out.tex, 2);
+    const whole = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+    const store = gl.createBuffer();
+    if (whole) {
+      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, store);
+      gl.bufferData(gl.PIXEL_PACK_BUFFER, px.length, gl.STREAM_READ);
+      gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, 0);
+      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.deleteFramebuffer(fb);
+    const done = whole && gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    gl.flush();
+    let there = false;
+    for (let i = 0; done && !there && i < 200 && !this.dead && !gl.isContextLost(); i++) {
+      await new Promise((r) => setTimeout(r, 12));
+      const state = gl.clientWaitSync(done, 0, 0);
+      there = state === gl.ALREADY_SIGNALED || state === gl.CONDITION_SATISFIED;
+    }
+    if (there) {
+      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, store);
+      gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, px);
+      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+    }
+    if (done) gl.deleteSync(done);
+    gl.deleteBuffer(store);
+    if (!there) return null;
+    const small = Object.assign(document.createElement("canvas"), { width: w, height: h });
+    small.getContext("2d", { willReadFrequently: true })!.putImageData(new ImageData(new Uint8ClampedArray(px.buffer), w, h), 0, 0);
+    const file = await new Promise<Blob | null>((r) => small.toBlob(r, "image/jpeg", 0.84));
+    if (!file) return null;
+    return new Promise((r) => {
+      const reader = new FileReader();
+      reader.onload = () => r(reader.result as string);
+      reader.onerror = () => r(null);
+      reader.readAsDataURL(file);
+    });
   }
 
   toPicture(s: Station, x: number, y: number): Vec2 {
