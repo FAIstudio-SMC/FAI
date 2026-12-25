@@ -3,7 +3,7 @@
 import { useRef } from "react";
 
 import { BrandLogo } from "@/components/brand/BrandLogo";
-import { residencePictures } from "@/components/sections/interiors/residence-pictures";
+import { courtyardPictures } from "@/components/sections/interiors/courtyard-pictures";
 import { EASE_LIFT, EASE_SETTLE, gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 
 import styles from "./OpeningSequence.module.css";
@@ -18,7 +18,7 @@ import styles from "./OpeningSequence.module.css";
 const LOGO_MOMENT_MS = 900;
 /** Then the logo fills up and the page opens, whatever is still on its way; the rest arrives behind it. */
 const LONGEST_WAIT_MS = 3400;
-/** What the filling logo stands for: the letters, the first photograph, the first two views of the house further down. */
+/** What the filling logo stands for: the letters, the first photograph, the first views of the house further down. */
 const SHARE = { fonts: 0.08, photo: 0.14, rooms: 0.78 } as const;
 /**
  * From here CSS plays the same choreography by itself (OpeningSequence.module.css
@@ -50,7 +50,7 @@ function openingClock(cover: HTMLElement): number {
   return typeof time === "number" ? time : 0;
 }
 
-/** Resolves when the display font, the hero photograph and the house are here; `onShare` hears how far they are (0 … 1). */
+/** Resolves when the display font, the hero photograph and the rooms are here; `onShare` hears how far they are (0 … 1). */
 function readiness(photo: HTMLElement | null, onShare: (share: number) => void): Promise<unknown> {
   const got = { fonts: 0, photo: 0, rooms: 0 };
   const tell = (what: keyof typeof got, share: number) => {
@@ -63,7 +63,7 @@ function readiness(photo: HTMLElement | null, onShare: (share: number) => void):
   return Promise.all([
     fonts.then(() => tell("fonts", 1)),
     image.then(() => tell("photo", 1)),
-    residencePictures((share) => tell("rooms", share)),
+    courtyardPictures((share) => tell("rooms", share)),
   ]);
 }
 
@@ -116,7 +116,7 @@ export function OpeningSequence() {
     // Slow device: CSS already owns (or is about to start) the choreography.
     // Let it finish undisturbed, then release the page.
     if (elapsed() > TAKEOVER_CUTOFF_MS) {
-      void residencePictures(); // behind the opening, not holding it
+      void courtyardPictures(); // behind the opening, not holding it
       const timer = window.setTimeout(finish, CSS_END_MS - elapsed() + 120);
       return () => window.clearTimeout(timer);
     }

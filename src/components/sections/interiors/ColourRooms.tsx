@@ -289,6 +289,11 @@ export function ColourRooms({ contactHref = "#consultation" }: { contactHref?: s
         };
         s.onReady = () => {
           setReady(true);
+          // In view before there was anything to see (a page opened here, a jump): the camera arrives now.
+          if (inView) {
+            s?.enter();
+            s?.visible(true);
+          }
           read();
         };
         s.onMove = (x, y) => {

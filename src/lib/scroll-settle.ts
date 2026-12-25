@@ -66,12 +66,20 @@ export interface SettleOptions {
    * not lost: the scene completes, stands for a moment, and the page goes on by itself.
    */
   onward?: () => number;
+  /**
+   * On the way down the scene always comes to a stand, whatever the scroll: the page holds until it is wholly
+   * in and has stood this long (s), and then goes on only with a scroll made after a pause. What is scrolled
+   * before that is let go, not remembered.
+   */
+  stands?: number;
 }
 
 /** A pause this long (ms) between two wheel steps, or a step this many times larger than the ones
  *  dying away before it, is a new scroll and not the tail of the last. */
 const NEW_AFTER = 180;
 const NEW_LARGER = 2.5;
+/** The pause (ms) before a scroll that may leave a scene that `stands`: longer than any inside one flick. */
+const NEW_AT_REST = 250;
 /** Arrived this far, the scene may be left. */
 const MAY_LEAVE = 0.62;
 /** Before that, a new scroll made this long (ms) after the one that brought the page here is remembered. */
@@ -96,7 +104,7 @@ export function restRule(rests: number[], commit: number) {
 }
 
 /** Starts the settle; returns its cleanup. */
-export function settleScroll({ trigger, range, toScore, toScroll, target, stop, back, within, dwell = false, arriving, patience = 1.6, onward }: SettleOptions) {
+export function settleScroll({ trigger, range, toScore, toScroll, target, stop, back, within, dwell = false, arriving, patience = 1.6, onward, stands }: SettleOptions) {
   let lenis: Lenis | null = null;
   const off = process.env.NODE_ENV !== "production" && new URLSearchParams(window.location.search).get("settle") === "0";
   const pos = { y: 0 };
@@ -136,8 +144,18 @@ export function settleScroll({ trigger, range, toScore, toScroll, target, stop, 
       if (to - y > 1) glide(to, y, 0);
     })
     .pause();
+  // Since when a scene that `stands` has been wholly in (ms); 0: not yet.
+  let stoodAt = 0;
+  const watchIt = () => {
+    if (tween || (arriving?.(1) ?? 1) < 1) stoodAt = 0;
+    else stoodAt ||= performance.now();
+  };
+  const mustStand = () => stands !== undefined && holding > 0;
+  const stood = () => stoodAt > 0 && performance.now() - stoodAt > (stands ?? 0) * 1000;
   const release = () => {
     forget();
+    gsap.ticker.remove(watchIt);
+    stoodAt = 0;
     quiet.pause();
     giveUp.pause();
     if (!holding) return;
@@ -147,11 +165,12 @@ export function settleScroll({ trigger, range, toScore, toScroll, target, stop, 
   const quiet = gsap
     .delayedCall(0.3, () => {
       if (heard || leave.isActive()) return;
-      if ((arriving?.(holding || 1) ?? 1) < MAY_LEAVE) quiet.restart(true);
+      if (mustStand() ? !stood() : (arriving?.(holding || 1) ?? 1) < MAY_LEAVE) quiet.restart(true);
       else release();
     })
     .pause();
-  const giveUp = gsap.delayedCall(patience, release).pause();
+  // (Once it stands, the end of the scroll lets go of it: see quiet.)
+  const giveUp = gsap.delayedCall(patience, () => stoodAt || release()).pause();
   const glide = (to: number, y0: number, v0: number, onDone?: () => void) => {
     const d = to - y0;
     const T = Math.min(1.6, Math.max(0.5, 0.45 + (0.9 * Math.abs(d)) / window.innerHeight));
@@ -174,6 +193,7 @@ export function settleScroll({ trigger, range, toScore, toScroll, target, stop, 
     if (!landing) cameAt = performance.now();
     if (way > 0) caught = true;
     holding = way;
+    if (mustStand()) gsap.ticker.add(watchIt);
     lenis?.stop();
   };
   const letDieAway = () => {
@@ -238,7 +258,8 @@ export function settleScroll({ trigger, range, toScore, toScroll, target, stop, 
     offWheel = next?.on("virtual-scroll", ({ deltaY }: { deltaY: number }) => {
       const now = performance.now();
       const size = Math.abs(deltaY);
-      const fresh = now - lastWheel > NEW_AFTER || (size > 12 && size > low * NEW_LARGER);
+      const pause = now - lastWheel;
+      const fresh = pause > NEW_AFTER || (size > 12 && size > low * NEW_LARGER);
       low = fresh ? size : Math.min(low, size);
       lastWheel = now;
       const arrived = arriving?.(holding || landing || 1) ?? (tween ? 0 : 1);
@@ -246,7 +267,8 @@ export function settleScroll({ trigger, range, toScore, toScroll, target, stop, 
       if (landing && deltaY * landing > 0) holdHere(landing);
       // Held at a soft stop: the flick's own tail is absorbed until it dies away. A new scroll goes
       // on at once, or, made while the scene was still arriving, as soon as it stands; turning back, always.
-      if (holding && deltaY * holding > -2 && (!fresh || arrived < MAY_LEAVE)) {
+      const mayLeave = mustStand() ? stood() && pause > NEW_AT_REST : fresh && arrived >= MAY_LEAVE;
+      if (holding && deltaY * holding > -2 && !mayLeave) {
         if (fresh && onward && holding > 0 && now - cameAt > HEARD_AFTER && !heard && !leave.isActive()) {
           heard = true;
           gsap.ticker.add(goOn);
